@@ -72,6 +72,16 @@
 
 开关位置：控制中心「内嵌内容 → 应用到 Shadow DOM」。
 
+#### 文字伪元素
+
+`::before` / `::after` 不是 DOM 节点，不能像普通元素一样直接拾取或继承。扩展会从页面样式表里找出声明了伪元素的选择器，再按 `content` 分类：
+
+- 含字母或数字（日期、「第 1 章」、「1.」）→ 跟随字体替换；
+- 只有标点或符号（`•`、`→`、`★`）→ 保持原字体；
+- 图标字体、私用区码点、emoji、背景图、`url()` / `counter()` / `attr()` → 保持原样。
+
+控制中心「内嵌内容 → 替换文字伪元素」可以关闭这项扫描（默认开启）。个别误判或识别不到的情况，仍可在「额外匹配」里显式写 `.foo::before` 覆盖。
+
 #### 代码编辑器识别
 
 `<pre>` / `<code>` 只是基础。为了覆盖 SPA 里的编辑器，会按以下线索推断，并把它们（含子树）交给「代码 / 等宽」字体：
@@ -98,6 +108,8 @@
 
 > [!NOTE]
 > 「额外匹配与排除」是**全局**设置，不随站点区分 —— 拾取到的规则对所有站点生效。其中「排除替换」写入的是排除项，其余三项写入对应维度的额外匹配；排除项只需写元素本身，不需要手动加 `::before`。
+>
+> 文字伪元素会**自动识别并跟随字体**；图标字体、私用区码点、emoji、符号和背景图伪元素保持原样。识别不到的文字伪元素，可以在对应匹配框里显式写 `.foo::before`。
 
 #### 配置方案（预设）
 
@@ -139,6 +151,9 @@ Service Worker 在安装、浏览器启动时各检查一次，此后每 12 小�
 - 通过 `chrome.fontSettings.getFontList()` 读取本机已安装字体，结果缓存到 `chrome.storage.local`，下次先读缓存；
 - 下拉框用虚拟列表渲染 —— 系统字体常达数百项，且每一项都要用**它自己的字形**渲染自己的名字；
 - 输入框、候选列表、方案卡片里的字体名同样用该字体渲染，选之前就能看到实际观感（Webdings 这类符号字体除外，用它们渲染只会得到乱码）；
+- 字体设置支持**逗号分隔的字体栈**，按顺序做逐字形回退，例如 `"LXGW WenKai", "PingFang SC", sans-serif`；常用族名（`serif` / `sans-serif` / `monospace` 等）不需要加引号；
+- Popup 和方案编辑弹窗会把字体栈显示成有序 chips：从下拉选择默认**追加**为回退，点击某个 chip 后再选择则**替换该位**；支持拖动、`Alt+←/→` 排序和 `×` 删除；输入框是搜索框，输入关键字即时筛选字体列表，`serif` / `sans-serif` 等通用族也可直接选；
+- 输入框和每行 chip 都是固定高度，chips 区最多三行、超出滚动；增删/替换不会把下方内容顶来顶去；溢出时字体类型标题右侧出现上下箭头，点击滚动一行，原生滚动条隐藏；
 - Firefox 未实现 `chrome.fontSettings`，此时回退到内置的常用字体列表，并在弹窗中说明原因与解法（直接输入字体名）。
 
 #### 数据与备份
@@ -290,6 +305,16 @@ When a component keeps its internals in a shadow root, ordinary CSS selectors ca
 
 Switch location: **Embedded content → Apply fonts inside Shadow DOM**.
 
+#### Text pseudo-elements
+
+`::before` / `::after` are not DOM nodes, so they cannot be picked or inherited like normal elements. The extension finds selectors that declare them in page stylesheets and classifies their `content`:
+
+- Letters or numbers (dates, "第 1 章", "1.") → follow the font replacement;
+- Punctuation or symbols only (`•`, `→`, `★`) → keep the original font;
+- Icon fonts, private-use glyphs, emoji, background images, `url()` / `counter()` / `attr()` → stay untouched.
+
+**Embedded content → Replace text pseudo-elements** turns this scan off (it is on by default). For an unusual miss or misclassification, an explicit `.foo::before` in Extra matching still overrides it.
+
 #### Code editor detection
 
 `<pre>` / `<code>` is only the baseline. To cover editors in SPAs, these clues are detected and their whole subtree is handed to the code/mono font:
@@ -316,6 +341,8 @@ Selectors are assembled from the element's `id`, classes, and `:nth-of-type()` (
 
 > [!NOTE]
 > "Extra matching & exclusions" is a **global** setting, not per site — picked rules apply everywhere. **Exclude** writes to the exclusion list, while the other three write extra matching selectors for that dimension. An exclusion only needs the element itself; there is no need to add `::before` manually.
+>
+> Text pseudo-elements are **detected and replaced automatically**; icon fonts, private-use glyphs, emoji, symbols, and background-image pseudo-elements stay untouched. If an unusual text pseudo-element is missed, write it explicitly, e.g. `.foo::before`.
 
 #### Presets
 
@@ -357,6 +384,9 @@ The service worker checks once on install, once on browser startup, and every 12
 - Locally installed fonts are read through `chrome.fontSettings.getFontList()` and cached in `chrome.storage.local`, so the next run starts from the cache;
 - The dropdown is virtualized — a system font list often runs into the hundreds, and every row renders its own name in **its own typeface**;
 - Text fields, dropdown rows, and preset cards all preview font names the same way, so you can judge a font before choosing it (symbol fonts such as Webdings are the exception — rendering their name in them only yields gibberish);
+- Font settings accept **comma-separated stacks** with per-glyph fallback, e.g. `"LXGW WenKai", "PingFang SC", sans-serif`; generic families (`serif`, `sans-serif`, `monospace`, etc.) don't need quotes;
+- The popup and the preset editor render the stack as ordered chips: choosing a font from the dropdown **appends** a fallback by default; click a chip first to **replace that slot**. Chips can be reordered by drag or `Alt+←/→`, removed with `×`; the input is a search field that filters the font list as you type, and generic families such as `serif` / `sans-serif` are included;
+- The input and every chip row have a fixed height, and the chip area scrolls after three rows, so adding or replacing a font does not push the rest of the panel around; when the stack overflows, up/down arrows appear next to the font-type title and scroll one row at a time; the native scrollbar is hidden;
 - Firefox has no `chrome.fontSettings`; there the extension falls back to a built-in list of common fonts and explains the situation in the popup, with the workaround: type the font name directly.
 
 #### Data and backup

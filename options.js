@@ -14,6 +14,12 @@ function escapeHTML(str) {
   return div.innerHTML;
 }
 
+// 放进 value="..." 时必须连引号一起转义，否则带引号的字体栈
+// （Georgia, "Times New Roman", serif）会在第一个双引号处截断。
+function escapeAttr(str) {
+  return escapeHTML(str).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 // i18n 简写。模板可信、替换值不可信：t() 进 textContent，tHtml() 进 innerHTML。
 const t = (key, subs) => I18n.t(key, subs);
 const tHtml = (key, subs) => I18n.tHtml(key, subs);
@@ -485,6 +491,7 @@ function loadData() {
     const featureSwitches = [
       ["iframe-fonts-switch", "iframeFonts"],
       ["shadow-dom-switch", "shadowDom"],
+      ["pseudo-text-switch", "pseudoText"],
     ];
     for (const [id, key] of featureSwitches) {
       const input = document.getElementById(id);
@@ -636,7 +643,7 @@ function renderSchemes(schemes) {
         customHTML: `
           <div class="form-group">
             <label class="form-label">${t("options.schemes.nameLabel")}</label>
-            <input type="text" id="edit-name" class="form-input" value="${escapeHTML(s.name)}" maxlength="12">
+            <input type="text" id="edit-name" class="form-input" value="${escapeAttr(s.name)}" maxlength="12">
           </div>
           <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
             <thead>
@@ -650,7 +657,7 @@ function renderSchemes(schemes) {
                 <td style="padding: 12px 0; font-size: 14px; font-weight: 600;">${t("options.schemes.standard")}</td>
                 <td style="padding: 12px 0;">
                   <div class="font-input-wrapper">
-                    <input type="text" id="edit-std" class="form-input font-edit-input" style="margin: 0;" value="${escapeHTML(s.mapping.standard || "")}" placeholder="${t("options.schemes.fontPlaceholder")}" autocomplete="off">
+                    <input type="text" id="edit-std" class="form-input font-edit-input" style="margin: 0;" value="${escapeAttr(s.mapping.standard || "")}" placeholder="${t("options.schemes.fontPlaceholder")}" autocomplete="off">
                     <div class="font-dropdown" id="dropdown-std"></div>
                   </div>
                 </td>
@@ -659,7 +666,7 @@ function renderSchemes(schemes) {
                 <td style="padding: 12px 0; font-size: 14px; font-weight: 600;">${t("options.schemes.mono")}</td>
                 <td style="padding: 12px 0;">
                   <div class="font-input-wrapper">
-                    <input type="text" id="edit-mono" class="form-input font-edit-input" style="margin: 0;" value="${escapeHTML(s.mapping.mono || "")}" placeholder="${t("options.schemes.fontPlaceholder")}" autocomplete="off">
+                    <input type="text" id="edit-mono" class="form-input font-edit-input" style="margin: 0;" value="${escapeAttr(s.mapping.mono || "")}" placeholder="${t("options.schemes.fontPlaceholder")}" autocomplete="off">
                     <div class="font-dropdown" id="dropdown-mono"></div>
                   </div>
                 </td>
@@ -668,7 +675,7 @@ function renderSchemes(schemes) {
                 <td style="padding: 12px 0; font-size: 14px; font-weight: 600;">${t("options.schemes.math")}</td>
                 <td style="padding: 12px 0;">
                   <div class="font-input-wrapper">
-                    <input type="text" id="edit-math" class="form-input font-edit-input" style="margin: 0;" value="${escapeHTML(s.mapping.math || "")}" placeholder="${t("options.schemes.fontPlaceholder")}" autocomplete="off">
+                    <input type="text" id="edit-math" class="form-input font-edit-input" style="margin: 0;" value="${escapeAttr(s.mapping.math || "")}" placeholder="${t("options.schemes.fontPlaceholder")}" autocomplete="off">
                     <div class="font-dropdown" id="dropdown-math"></div>
                   </div>
                 </td>
@@ -868,6 +875,7 @@ function bindGlobalEvents() {
 
   bindFeatureSwitch("iframe-fonts-switch", "iframeFonts");
   bindFeatureSwitch("shadow-dom-switch", "shadowDom");
+  bindFeatureSwitch("pseudo-text-switch", "pseudoText");
 
   // ═══ 导出配置 ═══
   document.getElementById("export-config").onclick = () => {
@@ -981,31 +989,33 @@ function bindFontDropdowns() {
     });
   };
 
-  // 输入框里显示的也是字体名，同样用它自身的字形渲染。空值保持界面字体，
-  // 否则 placeholder（「输入或选择字体」）会被套成候选字体的样子。
-  const paintInput = (input) => FontPreview.apply(input, input.value);
-
   inputs.forEach((input) => {
     const dropdownId = "dropdown-" + input.id.replace("edit-", "");
     const dropdown = document.getElementById(dropdownId);
     if (!dropdown) return;
 
-    paintInput(input); // 弹窗带着已有值打开，进场就该是预览态
+    const chips = FontStackChips.attach(input, {
+      after: input.closest(".font-input-wrapper"),
+    });
+    if (!chips?.search) return;
+    const search = chips.search;
 
     // 渲染下拉列表。走 shared.js 的虚拟列表：系统字体常达数百项，每项还要用
     // 各自字体渲染自己的名字（触发字体加载与重新度量），全量插入太贵。
-    // 原来这里靠 .slice(0, 50) 把代价压下去，代价是搜不到的字体直接不出现 ——
-    // 输入越具体，越可能因为排在 50 名之后就「查无此字体」，用户只会以为没装。
     const renderDropdown = (filterText) => {
-      const query = filterText.toLowerCase();
+      const query = filterText.trim().toLowerCase();
+      const generic = Array.from(FontStack.GENERIC_FAMILIES || []);
+      const choices = [...new Set([...allFonts, ...generic])];
       const filtered = query
-        ? allFonts.filter((f) => f.toLowerCase().includes(query))
-        : allFonts.slice();
+        ? choices.filter((f) => f.toLowerCase().includes(query))
+        : choices;
 
       VirtualList.render(dropdown, filtered, (font) => {
         const item = document.createElement("div");
         item.className = "dropdown-item";
-        if (font === input.value) item.classList.add("active");
+        if (FontStack.split(input.value).includes(font)) {
+          item.classList.add("active");
+        }
         item.innerText = font;
         // 候选字体用它自身的字形渲染自己的名字，省掉一次「选完再切到页面看」的往返
         FontPreview.apply(item, font);
@@ -1013,35 +1023,35 @@ function bindFontDropdowns() {
         item.title = font;
         item.onmousedown = (e) => {
           e.preventDefault();
-          input.value = font;
-          paintInput(input);
+          chips.applyFont(font);
           dropdown.style.display = "none";
         };
         return item;
       });
     };
 
-    // 输入时过滤
-    input.addEventListener("input", () => {
-      // 拼到一半的名字不是字体名，styleFor 会返回空串落回界面字体，不会边打字边跳
-      paintInput(input);
-      renderDropdown(input.value);
+    // 输入框现在只做搜索，输入什么就筛什么。
+    search.addEventListener("input", () => {
+      renderDropdown(search.value);
     });
 
-    // 聚焦时显示
-    input.addEventListener("focus", () => {
+    search.addEventListener("focus", () => {
       closeAll();
-      renderDropdown(input.value);
+      renderDropdown("");
     });
 
-    // 失焦即收，不延迟。
-    //
-    // 这里原来套了一层 setTimeout(150)。那个延迟是为了让点选列表项的那一下
-    // 先落地 —— 但列表项的 mousedown 已经 preventDefault（见上），点选项根本
-    // 不会让输入框失焦，也就没有需要等的东西。白等的代价是实打实的：从「等宽」
-    // 切到「标准」时，等宽那个框会在屏幕上多停 160ms 上下，和新开的框叠在一起，
-    // 看着就是卡了一下。popup 那边一直是同步收的，两边手感才对得上。
-    input.addEventListener("blur", () => {
+    // focus 已经开过时，click 不会再触发 focus；列表被收起后
+    // 再点输入框/箭头要能重新打开。
+    search.addEventListener("click", () => {
+      if (dropdown.style.display !== "block") {
+        closeAll();
+        renderDropdown("");
+      }
+    });
+
+    // 失焦即收，不延迟。列表项的 mousedown 已经 preventDefault，
+    // 点选项不会让输入框失焦，也就没有需要等的东西。
+    search.addEventListener("blur", () => {
       dropdown.style.display = "none";
     });
   });

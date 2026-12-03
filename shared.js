@@ -47,6 +47,11 @@ const DEFAULT_FEATURES = {
   shadowDom: {
     enabled: true,
   },
+  // 自动识别 ::before/::after 的内容：文字和数字替换，符号和图标保留。
+  // 需要读页面样式表并做一次轻量扫描，所以提供开关；默认开启。
+  pseudoText: {
+    enabled: true,
+  },
   // focusMode 已改为站点级配置，存储在 sites[domain].focusMode
   // 保留此字段仅用于向后兼容
 };
@@ -300,6 +305,10 @@ const DataValidator = {
       source.shadowDom && typeof source.shadowDom === "object"
         ? source.shadowDom
         : {};
+    const pseudoText =
+      source.pseudoText && typeof source.pseudoText === "object"
+        ? source.pseudoText
+        : {};
 
     return {
       ...source,
@@ -326,6 +335,12 @@ const DataValidator = {
           typeof shadowDom.enabled === "boolean"
             ? shadowDom.enabled
             : DEFAULT_FEATURES.shadowDom.enabled,
+      },
+      pseudoText: {
+        enabled:
+          typeof pseudoText.enabled === "boolean"
+            ? pseudoText.enabled
+            : DEFAULT_FEATURES.pseudoText.enabled,
       },
     };
   },
@@ -472,7 +487,13 @@ const FontPreview = {
 
   // 字体名能不能用它自身的字形渲染。空串和符号字体都不行 ——
   // 「系统默认」这类占位文案不是字体名，套上只会掉到回退字体。
+  // 字体栈里只要有一个可预览的普通字体，就按整条栈预览。
   canPreview(name) {
+    if (typeof FontStack !== "undefined") {
+      return FontStack.split(name).some(
+        (font) => !FontStack.isGeneric(font) && !this.isSymbolFont(font),
+      );
+    }
     const font = String(name || "").trim();
     return Boolean(font) && !this.isSymbolFont(font);
   },
@@ -480,6 +501,9 @@ const FontPreview = {
   // 转成合法的 CSS font-family 值。字体名里的引号和反斜杠必须转义，
   // 否则一个叫 `Foo"Bar` 的字体能把整条声明拆断。
   toFontFamily(name) {
+    if (typeof FontStack !== "undefined") {
+      return FontStack.toCss(name, "var(--font)");
+    }
     const escaped = String(name).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     return `"${escaped}", var(--font)`;
   },

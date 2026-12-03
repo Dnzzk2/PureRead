@@ -22,6 +22,7 @@ if (IS_TOP_FRAME) I18n.init();
 // DEFAULT_FEATURES.iframeFonts.enabled 必须保持一致。
 const DEFAULT_IFRAME_FONTS = true;
 const DEFAULT_SHADOW_DOM = true;
+const DEFAULT_PSEUDO_TEXT = true;
 
 // 子框架没有「用户地址栏里那个站点」的概念。站点级开关与「本站字体」都按
 // 顶层页面解析 —— 在 example.com 上关掉扩展，它内嵌的 iframe 也应一起停下。
@@ -59,6 +60,11 @@ function shadowDomEnabled(settings) {
   return typeof enabled === "boolean" ? enabled : DEFAULT_SHADOW_DOM;
 }
 
+function pseudoTextEnabled(settings) {
+  const enabled = settings?.global?.features?.pseudoText?.enabled;
+  return typeof enabled === "boolean" ? enabled : DEFAULT_PSEUDO_TEXT;
+}
+
 // 内存中的设置快照，用于对比减少重绘
 let currentSettingsStr = "";
 // 最近一次生效的设置。排除项需要等页面样式表就绪后重新读一次原字体，
@@ -90,6 +96,12 @@ let latestShadowCss = "";
 let shadowObserver = null;
 let observedShadowRoots = new WeakSet();
 let shadowMutationTimer = null;
+
+// 自动识别的文字伪元素。只标记「内容含文字/数字」的 ::before/::after，
+// 图标和纯符号不标记；标记后由 CSS 让它们继承父元素字体。
+const pseudoMarkerElements = new Set();
+let pseudoScanTimers = [];
+const MAX_TEXT_PSEUDO_CANDIDATES = 3000;
 
 chrome.storage.sync.get(["settings"], (result) => {
   if (result.settings) {
@@ -305,8 +317,9 @@ function clearChainFontOverrides() {
 }
 
 function fontFamilyValue(name, fallback) {
-  const escaped = String(name).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  return `"${escaped}", ${fallback}`;
+  return FontStack.split(name).length
+    ? FontStack.toCss(name, fallback)
+    : fallback;
 }
 
 function hasExcludedAncestor(element) {
@@ -338,6 +351,201 @@ function collectOpenShadowRoots() {
   };
   walk(document);
   return roots;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 文字伪元素识别
+//
+// 伪元素不是 DOM 节点，CSS 也读不到它的 content，所以不能简单地对所有
+// ::before/::after 做 inherit。这里先按内容分类：
+//   - 图标字体 / 私用区码点 / emoji / url / counter / attr → 不碰
+//   - 含字母或数字 → 文字 / 数字，替换
+//   - 只有标点、符号 → 符号，保留
+// 候选元素只从「样式表里声明了伪元素」的选择器里取，不遍历整页。
+// ═══════════════════════════════════════════════════════════════
+
+function removeTextPseudoMarkers() {
+  for (const element of pseudoMarkerElements) {
+    element.removeAttribute("data-pure-read-pseudo-before");
+    element.removeAttribute("data-pure-read-pseudo-after");
+  }
+  pseudoMarkerElements.clear();
+}
+
+function clearTextPseudoMarkers() {
+  for (const timer of pseudoScanTimers) clearTimeout(timer);
+  pseudoScanTimers = [];
+  removeTextPseudoMarkers();
+}
+
+function decodePseudoContent(content) {
+  let text = String(content || "").trim();
+  if (
+    (text.startsWith('"') && text.endsWith('"')) ||
+    (text.startsWith("'") && text.endsWith("'"))
+  ) {
+    text = text.slice(1, -1);
+  }
+  text = text.replace(/\\([0-9a-f]{1,6})\s?/gi, (_, hex) => {
+    try {
+      return String.fromCodePoint(parseInt(hex, 16));
+    } catch (_) {
+      return "";
+    }
+  });
+  text = text.replace(/\\(.)/gs, "$1");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function classifyPseudoContent(style) {
+  const raw = String(style.content || "").trim();
+  if (
+    !raw ||
+    raw === "none" ||
+    raw === "normal" ||
+    raw === '""' ||
+    raw === "''"
+  ) {
+    return "none";
+  }
+  if (/^(url|counter|attr)\(/i.test(raw)) return "unknown";
+  if (
+    /(icon|awesome|symbol|glyph|icomoon|fontello|material)/i.test(
+      style.fontFamily,
+    )
+  ) {
+    return "icon";
+  }
+
+  const text = decodePseudoContent(raw);
+  if (!text) return "none";
+  if (/[\uE000-\uF8FF]/u.test(text)) return "icon";
+  if (/\p{Extended_Pictographic}/u.test(text)) return "icon";
+  if (/[\p{L}\p{N}]/u.test(text)) return "text";
+  if (/[\p{P}\p{S}]/u.test(text)) return "symbol";
+  return "unknown";
+}
+
+function collectTextPseudoCandidates() {
+  const candidates = new Set();
+  const seenSheets = new WeakSet();
+  let count = 0;
+
+  const addSelector = (root, selector) => {
+    if (count >= MAX_TEXT_PSEUDO_CANDIDATES) return;
+    if (!selector || /::part|:host/i.test(selector)) return;
+    if (
+      /:(hover|focus|focus-visible|active|visited|target|checked|disabled)\b/i.test(
+        selector,
+      )
+    ) {
+      return;
+    }
+    try {
+      for (const element of root.querySelectorAll(selector)) {
+        if (candidates.has(element)) continue;
+        candidates.add(element);
+        if (++count >= MAX_TEXT_PSEUDO_CANDIDATES) return;
+      }
+    } catch (_) {
+      // :has()/复杂选择器可能不支持，跳过即可。
+    }
+  };
+
+  const walkRule = (rule, root) => {
+    if (!rule || count >= MAX_TEXT_PSEUDO_CANDIDATES) return;
+    if (rule.styleSheet) processSheet(rule.styleSheet, root);
+    const selectorText = rule.selectorText;
+    if (selectorText && /::?(before|after)\b/i.test(selectorText)) {
+      for (const part of selectorText.split(",")) {
+        const index = part.search(/::?(before|after)\b/i);
+        if (index < 0) continue;
+        const base = part.slice(0, index).trim() || "*";
+        addSelector(root, base);
+        if (count >= MAX_TEXT_PSEUDO_CANDIDATES) return;
+      }
+    }
+    if (rule.cssRules && rule.cssRules.length) {
+      for (const child of rule.cssRules) walkRule(child, root);
+    }
+  };
+
+  function processSheet(sheet, root) {
+    if (!sheet || seenSheets.has(sheet)) return;
+    seenSheets.add(sheet);
+    let rules;
+    try {
+      rules = sheet.cssRules;
+    } catch (_) {
+      return;
+    }
+    for (const rule of rules) walkRule(rule, root);
+  }
+
+  for (const sheet of document.styleSheets) {
+    if (sheet.ownerNode?.id === "pure-read-injector") continue;
+    processSheet(sheet, document);
+  }
+  for (const sheet of document.adoptedStyleSheets || []) {
+    processSheet(sheet, document);
+  }
+  for (const root of collectOpenShadowRoots()) {
+    if (!root.querySelector("style[data-pure-read-shadow]")) continue;
+    for (const style of root.querySelectorAll("style")) {
+      if (style.hasAttribute("data-pure-read-shadow")) continue;
+      processSheet(style.sheet, root);
+    }
+    for (const sheet of root.adoptedStyleSheets || []) {
+      processSheet(sheet, root);
+    }
+  }
+  return candidates;
+}
+
+function scanTextPseudoElements() {
+  removeTextPseudoMarkers();
+
+  const injector = document.getElementById("pure-read-injector");
+  if (
+    !injector ||
+    !injector.textContent.includes("data-pure-read-pseudo-before")
+  ) {
+    return;
+  }
+
+  for (const element of collectTextPseudoCandidates()) {
+    if (element.closest?.("#pure-read-selector-picker-root")) continue;
+    const root = element.getRootNode();
+    if (
+      root instanceof ShadowRoot &&
+      !root.querySelector("style[data-pure-read-shadow]")
+    ) {
+      continue;
+    }
+    for (const [pseudo, attribute] of [
+      ["::before", "data-pure-read-pseudo-before"],
+      ["::after", "data-pure-read-pseudo-after"],
+    ]) {
+      let style;
+      try {
+        style = getComputedStyle(element, pseudo);
+      } catch (_) {
+        continue;
+      }
+      if (classifyPseudoContent(style) !== "text") continue;
+      element.setAttribute(attribute, "");
+      pseudoMarkerElements.add(element);
+    }
+  }
+}
+
+function scheduleTextPseudoScan(enabled) {
+  clearTextPseudoMarkers();
+  if (!enabled) return;
+  // 样式表/组件可能晚挂载，分几次扫；不是持续轮询。
+  for (const delay of [300, 1200, 3000, 6000]) {
+    pseudoScanTimers.push(setTimeout(scanTextPseudoElements, delay));
+  }
 }
 
 function clearShadowRefreshTimers() {
@@ -605,7 +813,10 @@ function updateContentStyles(settings) {
   };
 
   const selectors = global.selectors || { standard: "", mono: "", math: "" };
-  applyStyles(mapping, selectors, { shadowDom: shadowDomEnabled(settings) });
+  applyStyles(mapping, selectors, {
+    shadowDom: shadowDomEnabled(settings),
+    pseudoText: pseudoTextEnabled(settings),
+  });
 }
 
 function removeStyles() {
@@ -613,10 +824,18 @@ function removeStyles() {
   removeShadowStyles();
   clearChainFontOverrides();
   clearExcludedFontResets();
+  clearTextPseudoMarkers();
 }
 
-function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
-  const font = (name, fallback) => (name ? `font-family: "${name}", ${fallback} !important;` : "");
+function applyStyles(
+  mapping,
+  selectors,
+  { shadowDom = false, pseudoText = false } = {},
+) {
+  const font = (name, fallback) => {
+    if (!FontStack.split(name).length) return "";
+    return `font-family: ${FontStack.toCss(name, fallback)} !important;`;
+  };
   const selectorConfig =
     typeof selectors === "string"
       ? {
@@ -655,12 +874,15 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
   // ::part() 只能出现在复合选择器的末尾，后面再接 :not(...) 会让整条
   // 规则失效（浏览器会把它当成非法选择器丢掉）。所以排除门要插在
   // ::part 之前：mdn-button:not(...)::part(label) 才是合法的。
+  // 排除门必须插在伪元素之前：.foo:not(...)::before 合法，
+  // .foo::before:not(...) 会把整条选择器判成非法。
   const gateForSelector = (selector, gate) => {
     if (!gate) return selector;
-    const partIndex = selector.indexOf("::part(");
-    return partIndex === -1
-      ? `${selector}${gate}`
-      : `${selector.slice(0, partIndex)}${gate}${selector.slice(partIndex)}`;
+    const pseudoIndex = selector.search(
+      /::?(?:part\(|before\b|after\b|placeholder\b|marker\b|selection\b|first-line\b|first-letter\b)/i,
+    );
+    if (pseudoIndex === -1) return `${selector}${gate}`;
+    return `${selector.slice(0, pseudoIndex)}${gate}${selector.slice(pseudoIndex)}`;
   };
 
   const getExtra = (key, gate = "") => {
@@ -676,10 +898,17 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
       : "";
   };
 
-  // 默认内置排除规则
+  // 默认内置排除规则。
+  // 注意不要用裸的 [class*="pl-"] 判断代码行：Tailwind 的 pl-1.5
+  // 也会命中，按钮/普通块会被误当成代码。GitHub 的 .blob-code /
+  // .blob-code-inner 已能覆盖代码行。
   const exclude = {
-    icon: ':not(.fa):not(.fas):not(.far):not(.fab):not(.glyphicon):not(.iconfont):not([class*="fa-" i]):not([class*="icon" i]):not([class*="ico-" i]):not([class*="ico_" i]):not([class*="glyph" i]):not([class*="symbol" i]):not([class*="emoji" i]):not([data-icon]):not([role="img"]):not([aria-hidden="true"]):not(i)',
-    code: ':not(pre):not(pre *):not(code):not(code *):not(kbd):not(samp):not([class*="pl-"]):not([class*="blob-code"]):not([class*="highlight"])',
+    // 图标排除不能再用裸的 [class*="icon"]：Tailwind / shadcn 的
+    // has-data-[icon=...]、[&_svg...] 这类工具类也会命中，结果按钮本身
+    // 被误判成图标，按钮文字不再跟随字体。这里改成图标常见的
+    // 独立 token / icon-* / *-icon 形式。
+    icon: ':not(.fa):not(.fas):not(.far):not(.fab):not(.glyphicon):not(.iconfont):not([class*="fa-" i]):not([class~="icon" i]):not([class*="icon-" i]):not([class*="-icon" i]):not([class*="_icon" i]):not([class*="icon_" i]):not([class*="iconfont" i]):not([class*="material-icons" i]):not([class*="material-symbols" i]):not([class*="ico-" i]):not([class*="ico_" i]):not([class*="glyph" i]):not([class*="symbol" i]):not([class*="emoji" i]):not([data-icon]):not([role="img"]):not([aria-hidden="true"]):not(i)',
+    code: ':not(pre):not(pre *):not(code):not(code *):not(kbd):not(samp):not([class*="blob-code"]):not([class*="highlight"])',
     media: ":not(video):not(iframe):not(canvas):not(svg):not(svg *):not(img):not(audio)",
     player: ':not([class*="player"]):not([class*="Player"]):not([class*="video"]):not([class*="Video"])',
   };
@@ -761,8 +990,10 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
     ],
   ).join(", ");
 
+
   // 链式额外匹配是 inline style，shadow root 里也有上一轮的注入样式；
   // 读原字体前必须全部撤掉，否则排除项读到的是自己写的字体。
+  clearTextPseudoMarkers();
   clearChainFontOverrides();
   removeShadowStyles();
   // 这一步会先撤掉旧 <style>，读取页面原字体后再钉回；必须发生在生成新
@@ -778,7 +1009,7 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
   // 盖过它；同时也能处理链式嵌套。
   const shadowRules = [];
   const addShadowRules = (key, fontName, fallback, lineHeight) => {
-    if (!fontName) return;
+    if (!FontStack.split(fontName).length) return;
     for (const selector of parseSelectorList(selectorConfig.include[key])) {
       if (
         partExcludeLines.includes(selector) ||
@@ -815,6 +1046,14 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
   );
 
   const css = `
+    ${pseudoText && mapping.standard ? `
+    /* JS 只标记文字/数字伪元素；图标和符号不会拿到这两个属性。 */
+    [data-pure-read-pseudo-before]::before,
+    [data-pure-read-pseudo-after]::after {
+      font-family: inherit !important;
+    }
+    ` : ""}
+
     /* 标准字体 */
     body *${exclude.code}${exclude.media}${exclude.player}${exclude.icon}${editorGate}:not(math):not(.katex)${manualExcludeGate}${getExtra("standard", manualExcludeGate)} {
       ${font(mapping.standard, "sans-serif")}
@@ -834,13 +1073,14 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
     ${placeholderOverlaySelectorsGated} {
       ${font(mapping.standard, "sans-serif")}
     }
+
     ` : ""}
 
     /* 代码块 */
     body pre${manualExcludeGate}, body code${manualExcludeGate}, body kbd${manualExcludeGate}, body samp${manualExcludeGate},
     body pre *${manualExcludeGate}, body code *${manualExcludeGate}, body kbd *${manualExcludeGate}, body samp *${manualExcludeGate},
     body .blob-code${manualExcludeGate}, body .blob-code *${manualExcludeGate}, body .text-mono${manualExcludeGate}, body .mono${manualExcludeGate},
-    [class*="pl-"]${manualExcludeGate}, .blob-code-inner${manualExcludeGate}, .blob-code-inner *${manualExcludeGate},
+    .blob-code-inner${manualExcludeGate}, .blob-code-inner *${manualExcludeGate},
     div.highlight pre${manualExcludeGate}, div.highlight pre *${manualExcludeGate},
     pre[class*="language"]${manualExcludeGate}, pre[class*="language"] *${manualExcludeGate},
     code[class*="language"]${manualExcludeGate}, code[class*="language"] *${manualExcludeGate}${getExtra("mono", manualExcludeGate)} {
@@ -870,6 +1110,13 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
   const shadowCss = !hasShadowFont
     ? ""
     : `
+      ${pseudoText && mapping.standard ? `
+      [data-pure-read-pseudo-before]::before,
+      [data-pure-read-pseudo-after]::after {
+        font-family: inherit !important;
+      }
+      ` : ""}
+
       *${exclude.code}${exclude.media}${exclude.player}${exclude.icon}${editorGate}:not(math):not(.katex)${manualExcludeGate} {
         ${font(mapping.standard, "sans-serif")}
       }
@@ -885,12 +1132,13 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
       ${placeholderOverlaySelectorsGated} {
         ${font(mapping.standard, "sans-serif")}
       }
+
       ` : ""}
 
       pre${manualExcludeGate}, code${manualExcludeGate}, kbd${manualExcludeGate}, samp${manualExcludeGate},
       pre *${manualExcludeGate}, code *${manualExcludeGate}, kbd *${manualExcludeGate}, samp *${manualExcludeGate},
       .blob-code${manualExcludeGate}, .blob-code *${manualExcludeGate}, .text-mono${manualExcludeGate}, .mono${manualExcludeGate},
-      [class*="pl-"]${manualExcludeGate}, .blob-code-inner${manualExcludeGate}, .blob-code-inner *${manualExcludeGate},
+      .blob-code-inner${manualExcludeGate}, .blob-code-inner *${manualExcludeGate},
       div.highlight pre${manualExcludeGate}, div.highlight pre *${manualExcludeGate},
       pre[class*="language"]${manualExcludeGate}, pre[class*="language"] *${manualExcludeGate},
       code[class*="language"]${manualExcludeGate}, code[class*="language"] *${manualExcludeGate} {
@@ -926,6 +1174,7 @@ function applyStyles(mapping, selectors, { shadowDom = false } = {}) {
   applyChainFontOverrides(shadowRules);
   applyShadowStyles(shadowCss, shadowDom);
   scheduleShadowRescan(shadowCss, shadowDom);
+  scheduleTextPseudoScan(Boolean(pseudoText && mapping.standard));
 
   if (
     manualExcludeLines.length ||
@@ -977,15 +1226,26 @@ function uiFontCssValue(value) {
   return `"${escaped}", ${UI_FONT_SYSTEM_STACK}`;
 }
 
+function applyPickerUiFont() {
+  if (!document.documentElement) return;
+  document.documentElement.style.setProperty(
+    "--pure-read-picker-font",
+    PICKER_FLOAT_FONT,
+  );
+}
+
 if (IS_TOP_FRAME) {
   chrome.storage.local.get(["uiFont"], (result) => {
     PICKER_FLOAT_FONT = uiFontCssValue(result.uiFont);
+    applyPickerUiFont();
   });
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "local" && changes.uiFont) {
       PICKER_FLOAT_FONT = uiFontCssValue(changes.uiFont.newValue);
+      applyPickerUiFont();
     }
   });
+  applyPickerUiFont();
 }
 // 四种拾取类型各一个色相，取值对齐 options.html 图标圆的语义色（明/暗两套）。
 // 约束：值必须保持 6 位 hex —— hexToRgba() 依赖它。
@@ -1111,6 +1371,38 @@ function ensureSelectorPickerUiStyle() {
   const style = document.createElement("style");
   style.id = selectorPickerUiStyleId;
   style.textContent = `
+    /* 浮层在页面里，页面自己常有 * { font-family: ... !important } 的全局规则
+       （抖音这类站点很常见），普通 inline style 压不过它。这里用 id + 子元素
+       的高特异性 important 规则，把浮层字体钉回界面字体；选择器正文和键帽除外。 */
+    #pure-read-selector-picker-tip,
+    #pure-read-selector-picker-tip *:not(kbd):not(.pr-picker-mono),
+    #pure-read-selector-picker-toast,
+    #pure-read-selector-picker-toast *:not(kbd):not(.pr-picker-mono) {
+      font-family: var(
+        --pure-read-picker-font,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "PingFang SC",
+        "Microsoft YaHei",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif
+      ) !important;
+    }
+
+    #pure-read-selector-picker-tip kbd,
+    #pure-read-selector-picker-toast kbd {
+      font-family: sans-serif !important;
+    }
+
+    #pure-read-selector-picker-toast .pr-picker-mono,
+    #pure-read-selector-picker-toast .pr-picker-mono * {
+      font-family:
+        ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    }
+
     /* toast 钉在右上角，所以进出都走右边这条边：从右侧滑进来、再往右侧退回去。
        原来是从上方 -10px 落下来，跟它贴的那条边不一致，像是从屏幕外掉下来的。
        缩放中心由元素的 transform-origin: top right 决定，正好是钉住的那个角。 */
@@ -1168,6 +1460,7 @@ function ensureSelectorPickerUiStyle() {
     }
   `;
   document.documentElement.appendChild(style);
+  applyPickerUiFont();
 }
 
 function getSyncStorage(keys) {
@@ -1239,7 +1532,11 @@ function createDefaultSettings() {
         include: { standard: "", mono: "", math: "" },
         exclude: "",
       },
-      features: { iframeFonts: { enabled: true } },
+      features: {
+        iframeFonts: { enabled: true },
+        shadowDom: { enabled: true },
+        pseudoText: { enabled: true },
+      },
     },
     sites: {},
   };
@@ -1459,6 +1756,7 @@ function createSelectorPickerToast({
     });
     if (monoBody) {
       // 选择器可能是一长串没有空格的 class，得允许在任意位置断。
+      bodyEl.classList.add("pr-picker-mono");
       bodyEl.style.fontFamily =
         "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
       bodyEl.style.wordBreak = "break-all";

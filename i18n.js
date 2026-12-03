@@ -48,7 +48,7 @@ const I18n = (() => {
       "options.selectors.desc":
         "Force a font preset onto specific elements — one selector per line, e.g. <code>.article-body</code>.",
       "options.selectors.note":
-        "Separate with commas or newlines. For an exclusion, list the element itself — you don't need to add <code>::before</code>. Shadow DOM internals are covered automatically; to target one component specifically, use <code>host::part(name)</code>, and the picker writes an <code>outer &gt;&gt;&gt; inner::part(name)</code> chain for nested shadow roots.",
+        "Separate with commas or newlines. For an exclusion, list the element itself — you don't need to add <code>::before</code>. Text pseudo-elements are detected automatically; icon fonts, symbols, private-use glyphs, emoji, and background-image pseudo-elements stay untouched. If an unusual text pseudo-element is missed, add it explicitly, e.g. <code>.foo::before</code>. Shadow DOM internals are covered automatically; to target one component specifically, use <code>host::part(name)</code>, and the picker writes an <code>outer &gt;&gt;&gt; inner::part(name)</code> chain for nested shadow roots.",
       "options.selectors.label.standard": "Standard",
       "options.selectors.label.mono": "Code / monospace",
       "options.selectors.label.math": "Math",
@@ -66,6 +66,9 @@ const I18n = (() => {
       "options.frames.shadowToggle": "Apply fonts inside Shadow DOM",
       "options.frames.shadowHint":
         "Writes the same font rules into every open shadow root, so nested components follow along. Code editors use the code/mono font; input fields follow the body font.",
+      "options.frames.pseudoTextToggle": "Replace text pseudo-elements",
+      "options.frames.pseudoTextHint":
+        "Detects ::before/::after contents automatically: text and numbers follow the font, while icons, symbols, and background images stay untouched. Turn off to skip the scan.",
       "options.frames.saveFailedTitle": "Couldn't save",
       "options.frames.saveFailedBody":
         "The switch wasn't saved. Check your sync storage quota and try again.",
@@ -87,7 +90,7 @@ const I18n = (() => {
       "options.schemes.standard": "Standard font",
       "options.schemes.mono": "Monospace font",
       "options.schemes.math": "Math font",
-      "options.schemes.fontPlaceholder": "Type or pick a font",
+      "options.schemes.fontPlaceholder": "Type or pick a font; comma-separated stacks are allowed",
       "options.schemes.updateConfirm": "Save changes",
       "options.schemes.deleteQuestion": "Delete this preset?",
       "options.schemes.deleteBody":
@@ -167,12 +170,22 @@ const I18n = (() => {
       "popup.loadingFonts": "Loading system fonts…",
       "popup.fontLimit.hint":
         "{browser} can't read the system font list, so the dropdown only offers common fonts. Type a font name <b>straight into the field</b> and it will still work.",
+      // ── 字体栈 chips ───────────────────────────────────────
+      "fontStack.primary": "Primary",
+      "fontStack.fallback": "Fallback",
+      "fontStack.remove": "Remove {font}",
+      "fontStack.more": "+{count} more",
+      "fontStack.chipHint": "Click to target; choosing a font replaces this slot",
+      "fontStack.searchPlaceholder": "Search fonts to add…",
+      "fontStack.scrollUp": "Scroll font stack up",
+      "fontStack.scrollDown": "Scroll font stack down",
+
       "popup.label.standard": "Standard",
       "popup.label.mono": "Code/mono",
       "popup.label.math": "Math",
-      "popup.placeholder.standard": "Empty = leave body text alone",
-      "popup.placeholder.mono": "Empty = leave code alone",
-      "popup.placeholder.math": "Empty = leave math alone",
+      "popup.placeholder.standard": "Empty = leave body; stacks allowed",
+      "popup.placeholder.mono": "Empty = leave code; stacks allowed",
+      "popup.placeholder.math": "Empty = leave math; stacks allowed",
       "popup.schemesSection": "Presets",
       "popup.schemes.empty": "No presets yet",
       "popup.schemes.namePlaceholder": "Name this preset…",
@@ -259,7 +272,7 @@ const I18n = (() => {
       "options.selectors.desc":
         "将特定元素强制应用字体预设，每行一个选择器（如 <code>.article-body</code>）。",
       "options.selectors.note":
-        "支持逗号或换行分隔。排除项写元素本身即可，不需要手动写 <code>::before</code>。Shadow DOM 内部默认已自动覆盖；需要单独指定某个组件时用 <code>host::part(name)</code>，嵌套 shadow 由拾取器写入 <code>outer &gt;&gt;&gt; inner::part(name)</code> 链。",
+        "支持逗号或换行分隔。排除项写元素本身即可，不需要手动写 <code>::before</code>。文字伪元素会自动识别并跟随字体，图标字体、符号、私用区码点、emoji 和背景图保持原样；极少数识别不到的，可显式写 <code>.foo::before</code>。Shadow DOM 内部默认已自动覆盖；需要单独指定某个组件时用 <code>host::part(name)</code>，嵌套 shadow 由拾取器写入 <code>outer &gt;&gt;&gt; inner::part(name)</code> 链。",
       "options.selectors.label.standard": "标准字体",
       "options.selectors.label.mono": "代码 / 等宽",
       "options.selectors.label.math": "数学公式",
@@ -277,6 +290,9 @@ const I18n = (() => {
       "options.frames.shadowToggle": "应用到 Shadow DOM",
       "options.frames.shadowHint":
         "会把同一套字体写进开放的 shadow root，嵌套组件也会跟随；代码编辑器使用代码/等宽字体，输入框跟随正文字体。",
+      "options.frames.pseudoTextToggle": "替换文字伪元素",
+      "options.frames.pseudoTextHint":
+        "自动识别 ::before / ::after：文字和数字跟随字体，图标、符号和背景图保持原样；关闭后不再扫描伪元素。",
       "options.frames.saveFailedTitle": "保存失败",
       "options.frames.saveFailedBody":
         "开关状态没有保存成功。请检查同步存储空间后重试。",
@@ -298,7 +314,7 @@ const I18n = (() => {
       "options.schemes.standard": "标准字体",
       "options.schemes.mono": "等宽字体",
       "options.schemes.math": "数学公式",
-      "options.schemes.fontPlaceholder": "输入或选择字体",
+      "options.schemes.fontPlaceholder": "输入或选择字体，可用逗号分隔多个",
       "options.schemes.updateConfirm": "更新保存",
       "options.schemes.deleteQuestion": "确认删除？",
       "options.schemes.deleteBody":
@@ -373,12 +389,22 @@ const I18n = (() => {
       "popup.loadingFonts": "正在载入系统字体...",
       "popup.fontLimit.hint":
         "{browser} 无法读取系统字体列表，下拉里只有常用字体。直接在输入框<b>手动输入字体名</b>即可生效。",
+      // ── 字体栈 chips ───────────────────────────────────────
+      "fontStack.primary": "主",
+      "fontStack.fallback": "回退",
+      "fontStack.remove": "移除 {font}",
+      "fontStack.more": "还有 {count} 个",
+      "fontStack.chipHint": "点击选中后再选字体，可替换这一位",
+      "fontStack.searchPlaceholder": "搜索字体并添加…",
+      "fontStack.scrollUp": "向上滚动字体栈",
+      "fontStack.scrollDown": "向下滚动字体栈",
+
       "popup.label.standard": "标准字体",
       "popup.label.mono": "代码/等宽",
       "popup.label.math": "数学公式",
-      "popup.placeholder.standard": "留空则不替换正文",
-      "popup.placeholder.mono": "留空则不替换代码",
-      "popup.placeholder.math": "留空则不替换公式",
+      "popup.placeholder.standard": "留空不替换正文；支持字体栈",
+      "popup.placeholder.mono": "留空不替换代码；支持字体栈",
+      "popup.placeholder.math": "留空不替换公式；支持字体栈",
       "popup.schemesSection": "配置方案",
       "popup.schemes.empty": "暂无保存的方案",
       "popup.schemes.namePlaceholder": "为当前方案命名...",

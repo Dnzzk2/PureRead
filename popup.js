@@ -294,22 +294,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     els.selectors.forEach((input) => {
-      const dropdown = input.closest(".setting-item").querySelector(".dropdown-list");
-      input.addEventListener("input", () => {
-        // 手动敲进来的字体名也即时预览：名字还没拼完整时 styleFor 返回空串，
-        // 会落回界面字体，所以不会边打字边跳。
-        applyInputFont(input);
-        saveDataDebounced();
-        renderDropdown(dropdown, input.value, input);
+      const group = input.closest(".input-group");
+      const chips = FontStackChips.attach(input, {
+        after: group,
+        onChange: saveDataDebounced,
       });
-      input.addEventListener("focus", () => {
+      if (!chips?.search) return;
+      const search = chips.search;
+      const dropdown = input.closest(".setting-item").querySelector(".dropdown-list");
+      search.addEventListener("input", () => {
+        // 输入框现在只做搜索，输入什么就筛什么。
+        renderDropdown(dropdown, search.value, input);
+      });
+      search.addEventListener("focus", () => {
         closeAllDropdowns();
-        renderDropdown(dropdown, input.value, input);
+        renderDropdown(dropdown, "", input);
+      });
+      // focus 已经开过时，click 不会再触发 focus；列表被收起后
+      // 再点输入框/箭头要能重新打开。
+      search.addEventListener("click", () => {
+        if (dropdown.style.display !== "block") {
+          closeAllDropdowns();
+          renderDropdown(dropdown, "", input);
+        }
       });
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".setting-item") || e.target.closest(".setting-label")) {
+      // 只有输入框组和下拉列表内部保持展开；点标题、箭头、chips、
+      // 预设或其他区域都应该收起。
+      if (
+        !e.target.closest(".input-group") &&
+        !e.target.closest(".dropdown-list")
+      ) {
         closeAllDropdowns();
       }
     });
@@ -319,8 +336,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const key = btn.dataset.target;
         const input = Array.from(els.selectors).find((s) => s.dataset.key === key);
         if (input) {
+          closeAllDropdowns();
           input.value = "";
           applyInputFont(input);
+          FontStackChips.sync(input);
           saveData();
         }
       });
@@ -367,6 +386,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     els.selectors.forEach((input) => {
       input.value = activeMapping[input.dataset.key] || "";
       applyInputFont(input);
+      FontStackChips.sync(input);
     });
   }
 
@@ -383,7 +403,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   function createFontItem(font, targetInput, listEl) {
     const item = document.createElement("div");
     item.className = "dropdown-item";
-    if (font === targetInput.value) item.classList.add("active");
+    if (FontStack.split(targetInput.value).includes(font)) {
+      item.classList.add("active");
+    }
     item.innerText = font;
     // 候选字体用它自身的字形渲染自己的名字，省掉一次「选完再切到页面看」的往返
     FontPreview.apply(item, font);
@@ -391,7 +413,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     item.title = font;
     item.addEventListener("mousedown", (e) => {
       e.preventDefault();
-      targetInput.value = font;
+      const chips = FontStackChips.get(targetInput);
+      if (chips) {
+        chips.applyFont(font);
+      } else {
+        targetInput.value = font;
+      }
       applyInputFont(targetInput);
       saveData();
       listEl.style.display = "none";
@@ -415,10 +442,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function renderDropdown(listEl, filterText, targetInput) {
-    const query = filterText.toLowerCase();
+    const query = filterText.trim().toLowerCase();
+    const generic = Array.from(FontStack.GENERIC_FAMILIES || []);
+    const choices = [...new Set([...allFonts, ...generic])];
     const filtered = query
-      ? allFonts.filter((f) => f.toLowerCase().includes(query))
-      : allFonts.slice();
+      ? choices.filter((f) => f.toLowerCase().includes(query))
+      : choices;
 
     VirtualList.render(listEl, filtered, (font) =>
       createFontItem(font, targetInput, listEl),
@@ -471,6 +500,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     els.selectors.forEach((input) => {
       input.value = mapping[input.dataset.key] || "";
       applyInputFont(input);
+      FontStackChips.sync(input);
     });
     saveData();
     if (itemElement) {

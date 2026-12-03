@@ -1404,8 +1404,10 @@
               style="margin-top: -8px; margin-bottom: 0;"
             >
               支持逗号或换行分隔。排除项写元素本身即可，不需要手动写
-              <code>::before</code>。Shadow DOM 内部默认已自动覆盖；需要单独
-              指定某个组件时用
+              <code>::before</code>。伪元素默认不会自动替换，避免把图标字体
+              改成普通文字；需要替换文字伪元素时，在对应匹配框里显式写
+              <code>.foo::before</code>。Shadow DOM 内部默认已自动覆盖；需要
+              单独指定某个组件时用
               <code>host::part(name)</code>，嵌套 shadow 由拾取器写入
               <code>outer &gt;&gt;&gt; inner::part(name)</code> 链。
             </p>
@@ -1507,6 +1509,35 @@
                   id="shadow-dom-switch"
                   aria-labelledby="shadow-dom-label"
                   aria-describedby="shadow-dom-hint"
+                  checked
+                />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row" style="margin-top: 10px;">
+              <div class="toggle-copy">
+                <label
+                  class="toggle-label"
+                  id="pseudo-text-label"
+                  for="pseudo-text-switch"
+                  data-i18n="options.frames.pseudoTextToggle"
+                  >替换文字伪元素</label
+                >
+                <span
+                  class="toggle-hint"
+                  id="pseudo-text-hint"
+                  data-i18n="options.frames.pseudoTextHint"
+                >
+                  自动识别 ::before / ::after：文字和数字跟随字体，图标、符号和背景图保持原样；关闭后不再扫描伪元素。
+                </span>
+              </div>
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  id="pseudo-text-switch"
+                  aria-labelledby="pseudo-text-label"
+                  aria-describedby="pseudo-text-hint"
                   checked
                 />
                 <span class="slider"></span>
@@ -1857,8 +1888,10 @@
       </div>
     </div>
 
+    <script src="font-stack.js"></script>
     <script src="shared.js"></script>
     <script src="i18n.js"></script>
+    <script src="font-stack-editor.js"></script>
     <script src="options.js"></script>
   </body>
 </html>
