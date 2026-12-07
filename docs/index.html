@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>PureRead — 你的字体，网页随你而变</title>
+    <meta
+      name="description"
+      content="PureRead 是一款免费开源、零追踪的浏览器字体替换扩展。独立控制正文、代码等宽与数学公式字体，自动避开图标与播放器，支持 iframe、Shadow DOM 与可视化页面拾取。"
+    />
+    <link rel="icon" type="image/png" href="./assets/PureRead-icon-32.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=3" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="nav.skip">跳至正文</a>
+
+    <!-- Concentric Squircle Floating Dock (tailored to PureRead's squircle icon) -->
+    <header class="dock-wrap">
+      <nav class="dock-nav" id="island-nav" aria-label="Primary navigation">
+        <span class="dock-glass" aria-hidden="true"></span>
+        <a class="dock-brand" href="#hero" aria-label="PureRead">
+          <img
+            src="./assets/PureRead-icon-128.png"
+            alt=""
+            width="30"
+            height="30"
+            class="dock-logo"
+          />
+          <span class="dock-name">PureRead</span>
+        </a>
+
+        <div class="dock-links" id="island-links">
+          <a href="#features" data-i18n="nav.features">特性</a>
+          <a href="#architecture" data-i18n="nav.dimensions">原理</a>
+          <a href="#install" data-i18n="nav.install">安装</a>
+          <a href="#faq" data-i18n="nav.faq">疑问</a>
+        </div>
+
+        <div class="dock-right">
+          <button
+            type="button"
+            class="dock-lang"
+            id="lang-toggle"
+            aria-label="Switch language"
+          >
+            EN
+          </button>
+          <a
+            class="dock-action"
+            href="https://github.com/Dnzzk2/PureRead/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="下载 PureRead"
+            data-i18n-aria="nav.downloadAria"
+            title="GitHub Releases"
+          >
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 8h9M8.5 3.8 12.7 8l-4.2 4.2" />
+            </svg>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- ═══ 1. Silky Cobalt Aurora Hero + Calm Full-Width Interactive Showcase ═══ -->
+      <section class="hero-aurora" id="hero">
+        <canvas class="aurora-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="aurora-grain" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <a class="hero-badge" href="#features">
+            <span data-i18n="hero.pill">v1.2.0 · 免费开源 · 零数据追踪</span>
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3.5v9M4.2 8.8 8 12.6l3.8-3.8" />
+            </svg>
+          </a>
+
+          <h1 class="hero-title" data-i18n="hero.title">你的字体，网页随你而变</h1>
+          <p class="hero-sub" data-i18n="hero.sub">
+            正文、代码等宽与数学公式独立换字，自动避开图标与播放器。
+          </p>
+
+          <div class="hero-cta-row">
+            <a
+              class="btn-hero-primary"
+              href="https://github.com/Dnzzk2/PureRead/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="hero.ctaPrimary"
+            >
+              免费下载 v1.2.0
+            </a>
+            <a
+              class="btn-hero-link"
+              href="https://github.com/Dnzzk2/PureRead"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="hero.ctaGithub"
+            >
+              查看 GitHub 源码
+            </a>
+          </div>
+
+          <!-- Frosted-Glass Elevated Showcase Frame (Clean, Spacious, Uncluttered) -->
+          <div class="showcase-bezel" id="workbench">
+            <div class="showcase-window" id="specimen-window">
+              <!-- Minimal Browser Header -->
+              <div class="showcase-bar">
+                <div class="showcase-bar-left">
+                  <div class="win-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="win-url">notes.pure-read.dev/typography</span>
+                  <span class="win-rules" id="active-rules-bar" aria-live="polite"></span>
+                </div>
+
+                <div class="showcase-bar-right">
+                  <div class="compare-seg" role="group" aria-label="Before and after toggle">
+                    <button type="button" class="compare-btn" data-toggle-master="off" data-i18n="workbench.original">
+                      原站样式
+                    </button>
+                    <button type="button" class="compare-btn is-active" data-toggle-master="on" data-i18n="workbench.enabled">
+                      PureRead 生效
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Picker Banner (hidden until picker is toggled) -->
+              <div class="picker-banner" id="picker-hud" hidden>
+                <div class="picker-banner-left">
+                  <span class="picker-pulse" aria-hidden="true"></span>
+                  <span class="picker-banner-title" data-i18n="picker.activeTitle">页面拾取 · 排除模式</span>
+                  <code class="picker-banner-selector" id="picker-hud-selector" data-i18n="picker.hoverHint">
+                    点击下方任意区块将其排除换字
+                  </code>
+                </div>
+                <button type="button" class="picker-banner-close" id="picker-hud-cancel" data-i18n="picker.esc">
+                  Esc 退出
+                </button>
+              </div>
+
+              <!-- Calm, Generously Spaced Reading Canvas -->
+              <article class="reading-stage is-active" id="specimen-article">
+                <div class="reading-prose" data-pick-selector="article > .prose">
+                  <div class="reading-kicker" data-i18n="specimen.kicker">阅读样张 · 点击底部控制栏实时切换</div>
+                  <h2 class="reading-h2" data-i18n="specimen.title">好字体应当安静地退到文字背后</h2>
+                  <p class="reading-p" data-i18n="specimen.body">
+                    屏幕长文阅读的疲惫，往往来自拥挤的默认无衬线、难分 0 与 O 的代码字形，以及格格不入的公式排版。PureRead 在页面绘制前写入唯一一段 CSS，让正文、代码与数学公式各自归位，同时完整保留所有图标字体与媒体控件。
+                  </p>
+                </div>
+
+                <!-- Clean Two-Column Technical Proof Row -->
+                <div class="reading-artifacts">
+                  <div class="artifact-code" data-pick-selector="pre.language-css > code">
+                    <div class="artifact-head">
+                      <span>pure-read-injector.css</span>
+                      <span class="artifact-pill pill-mono" data-i18n="dim.monoShort">代码 / 等宽</span>
+                    </div>
+                    <pre><code><span class="tok-sel">body *:not(.fa):not(code):not(.katex)</span> {
+  <span class="tok-prop">font-family</span>: <span class="tok-val" id="code-standard-val">"Newsreader", "Noto Serif SC", serif</span>;
+}
+<span class="tok-sel">pre, code, .cm-editor, .monaco-editor</span> {
+  <span class="tok-prop">font-family</span>: <span class="tok-val" id="code-mono-val">"JetBrains Mono", monospace</span>;
+}</code></pre>
+                  </div>
+
+                  <div class="artifact-side">
+                    <div class="artifact-math" data-pick-selector=".katex-display > math">
+                      <div class="artifact-head">
+                        <span>KaTeX · MathML</span>
+                        <span class="artifact-pill pill-math" data-i18n="dim.mathShort">数学公式</span>
+                      </div>
+                      <div class="math-display" aria-label="Gaussian integral">
+                        <span class="math-sym">∫</span><sub class="math-lim">0</sub><sup class="math-lim">∞</sup>
+                        <span class="math-var">e</span><sup>−<span class="math-var">x</span><sup>2</sup></sup>
+                        <span class="math-op">d</span><span class="math-var">x</span>
+                        <span class="math-op">=</span>
+                        <span class="math-frac">
+                          <span class="math-num">√<span class="math-var">π</span></span>
+                          <span class="math-den">2</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="artifact-icons" data-pick-selector=".media-controls">
+                      <span class="icon-group" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.2 9.8 5.9l4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4-2.9-2.8 4-.6L8 2.2Z"/></svg>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.2 3v10l8.6-5-8.6-5Z"/></svg>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+                      </span>
+                      <span class="icon-status" data-i18n="specimen.protectedShort">图标与播放器默认保护</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Floating Bottom Glass Control Bar (Minimalist, 3 Font Triggers + Picker) -->
+              <div class="floating-dock-shell">
+                <div class="floating-control-bar">
+                  <!-- Standard Slot -->
+                  <div class="font-dropdown" data-dim="standard" data-placement="up">
+                    <button
+                      type="button"
+                      class="slot-trigger"
+                      id="trigger-standard"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                    >
+                      <span class="slot-tag" data-i18n="slot.std">正文</span>
+                      <span class="slot-value font-trigger-label"></span>
+                      <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.8 8 6.2l3.5 3.6" />
+                      </svg>
+                    </button>
+                    <div class="font-menu" role="listbox" hidden></div>
+                  </div>
+
+                  <!-- Mono Slot -->
+                  <div class="font-dropdown" data-dim="mono" data-placement="up">
+                    <button
+                      type="button"
+                      class="slot-trigger"
+                      id="trigger-mono"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                    >
+                      <span class="slot-tag" data-i18n="slot.mono">代码</span>
+                      <span class="slot-value font-trigger-label"></span>
+                      <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.8 8 6.2l3.5 3.6" />
+                      </svg>
+                    </button>
+                    <div class="font-menu" role="listbox" hidden></div>
+                  </div>
+
+                  <!-- Math Slot -->
+                  <div class="font-dropdown" data-dim="math" data-placement="up">
+                    <button
+                      type="button"
+                      class="slot-trigger"
+                      id="trigger-math"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                    >
+                      <span class="slot-tag" data-i18n="slot.math">公式</span>
+                      <span class="slot-value font-trigger-label"></span>
+                      <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.8 8 6.2l3.5 3.6" />
+                      </svg>
+                    </button>
+                    <div class="font-menu" role="listbox" hidden></div>
+                  </div>
+
+                  <span class="bar-divider" aria-hidden="true"></span>
+
+                  <!-- Compact Picker Action -->
+                  <button
+                    type="button"
+                    class="picker-trigger-btn"
+                    id="btn-pick-exclude"
+                    data-pick-target="exclude"
+                  >
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="5" />
+                      <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" />
+                    </svg>
+                    <span data-i18n="slot.pick">拾取排除</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 6s Undo Toast -->
+              <div class="picker-toast" id="picker-toast" role="status" aria-live="polite" hidden>
+                <span id="picker-toast-msg"></span>
+                <button type="button" class="picker-toast-undo" id="picker-toast-undo" data-i18n="picker.undo">撤销</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 2. Six Bento Feature Cards with Retina Micro-UI Vignettes ═══ -->
+      <section class="page-section" id="features" aria-labelledby="features-heading">
+        <div class="container-wide">
+          <div class="section-head">
+            <h2 id="features-heading" data-i18n="features.heading">克制的设计，细腻的工程</h2>
+            <p data-i18n="features.sub">
+              不重排网页、不拖慢加载，把每一种棘手的阅读场景都处理到位。
+            </p>
+          </div>
+
+          <div class="bento-grid" data-reveal-group>
+            <!-- Card 1: 3 Independent Slots Vignette -->
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-stack">
+                  <div class="vig-row">
+                    <span class="vig-glyph vg-serif">Aa</span>
+                    <div class="vig-meta">
+                      <strong>Newsreader + 思源宋体</strong>
+                      <span data-i18n="v1.std">标准正文</span>
+                    </div>
+                    <span class="vig-dot is-blue"></span>
+                  </div>
+                  <div class="vig-row is-elevated">
+                    <span class="vig-glyph vg-mono">0O</span>
+                    <div class="vig-meta">
+                      <strong>JetBrains Mono</strong>
+                      <span data-i18n="v1.mono">代码 / 等宽 · 行高 1.4</span>
+                    </div>
+                    <span class="vig-dot is-violet"></span>
+                  </div>
+                  <div class="vig-row">
+                    <span class="vig-glyph vg-math">∫π</span>
+                    <div class="vig-meta">
+                      <strong>STIX Two Text</strong>
+                      <span data-i18n="v1.math">MathML / KaTeX</span>
+                    </div>
+                    <span class="vig-dot is-amber"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3 data-i18n="f1.title">三类文字，独立控制</h3>
+                <p data-i18n="f1.desc">正文、代码等宽与数学公式彼此分离，留空哪一项即保留原站字体。</p>
+              </div>
+            </article>
+
+            <!-- Card 2: Icon Protection Proof Vignette -->
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-compare">
+                  <div class="vig-bad">
+                    <span class="vig-tofu" aria-hidden="true">□ □ □ □</span>
+                    <span class="vig-label-muted" data-i18n="v2.before">常规全局换字</span>
+                  </div>
+                  <div class="vig-good">
+                    <span class="vig-good-icons" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.2 9.8 5.9l4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4-2.9-2.8 4-.6L8 2.2Z"/></svg>
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.2 3v10l8.6-5-8.6-5Z"/></svg>
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10V6h3l4-3v10l-4-3H3Z"/></svg>
+                    </span>
+                    <span class="vig-badge-blue">:not(.fa)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3 data-i18n="f2.title">图标与播放器零破坏</h3>
+                <p data-i18n="f2.desc">选择器层面预先排除图标字体、SVG 与视频控件，从根源告别豆腐块。</p>
+              </div>
+            </article>
+
+            <!-- Card 3: Shadow DOM & iframe Vignette -->
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-nest">
+                  <div class="vig-frame-outer">
+                    <span class="vig-node-tag">document</span>
+                    <div class="vig-frame-mid">
+                      <span class="vig-node-tag">&lt;iframe&gt;</span>
+                      <div class="vig-frame-inner">
+                        <span class="vig-node-tag is-active">#shadow-root</span>
+                        <span class="vig-check" aria-hidden="true">✓</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3 data-i18n="f3.title">穿透 Shadow DOM 与 iframe</h3>
+                <p data-i18n="f3.desc">递归注入开放 Shadow Root 与嵌套子框架，并自动识别延迟挂载组件与文字伪元素。</p>
+              </div>
+            </article>
+
+            <!-- Card 4: Element Picker Vignette -->
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-picker">
+                  <div class="vig-picker-card">
+                    <div class="vig-line w-60"></div>
+                    <div class="vig-target-box">
+                      <span class="vig-target-text">article &gt; p.lead</span>
+                      <span class="vig-handle tl"></span>
+                      <span class="vig-handle tr"></span>
+                      <span class="vig-handle bl"></span>
+                      <span class="vig-handle br"></span>
+                    </div>
+                    <div class="vig-line w-80"></div>
+                  </div>
+                  <div class="vig-toast-mini">
+                    <span data-i18n="v4.saved">规则已写入</span>
+                    <strong data-i18n="picker.undo">撤销</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3 data-i18n="f4.title">点选即生效的页面拾取</h3>
+                <p data-i18n="f4.desc">无需读源码，直接在页面上点选任意元素补充匹配或精准排除，支持 6 秒一键撤销。</p>
+              </div>
+            </article>
+
+            <!-- Card 5: Font Stack Chips Vignette -->
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-chips-stage">
+                  <div class="vig-chips-row">
+                    <span class="vig-chip is-lifted">Newsreader</span>
+                    <span class="vig-arrow" aria-hidden="true">→</span>
+                    <span class="vig-chip">思源宋体</span>
+                    <span class="vig-arrow" aria-hidden="true">→</span>
+                    <span class="vig-chip is-muted">serif</span>
+                  </div>
+                  <div class="vig-kbd-hint">
+                    <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3 data-i18n="f5.title">字体栈排序与真容预览</h3>
+                <p data-i18n="f5.desc">虚拟列表丝滑预览数百款本机字体，拖拽或快捷键调整中英回退优先级。</p>
+              </div>
+            </article>
+
+            <!-- Card 6: Privacy & Sync Vignette -->
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-privacy">
+                  <div class="vig-zero-card">
+                    <span class="vig-zero">0</span>
+                    <span class="vig-zero-label" data-i18n="v6.zero">追踪埋点与账号</span>
+                  </div>
+                  <div class="vig-privacy-pills">
+                    <span>storage.sync</span>
+                    <span>JSON Backup</span>
+                    <span>MIT</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3 data-i18n="f6.title">零追踪、开源与多端同步</h3>
+                <p data-i18n="f6.desc">不收集任何浏览数据，界面零远程字体；配置随浏览器账号同步并可导出 JSON。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 3. Asymmetric Editorial Craft & Transparent Permissions ═══ -->
+      <section class="page-section" id="architecture" aria-labelledby="arch-heading">
+        <div class="container-wide">
+          <div class="section-head">
+            <h2 id="arch-heading" data-i18n="arch.heading">为现代复杂网页而写</h2>
+            <p data-i18n-html="arch.sub">
+              不只是换一个 <code>font-family</code>，更是对编辑器、站点开关与最小权限的长期打磨。
+            </p>
+          </div>
+
+          <div class="arch-grid" data-reveal-group>
+            <!-- Wide Craft Card -->
+            <div class="arch-card arch-card-wide">
+              <div class="arch-card-top">
+                <span class="arch-eyebrow" data-i18n="arch.c1Tag">工程细节</span>
+                <h3 data-i18n="arch.c1Title">编辑器不断行，站点规则双向自由</h3>
+                <p data-i18n="arch.c1Desc">
+                  自动识别 CodeMirror、Monaco、Ace 与 xterm，只替换等宽字族而不强制覆盖行高，避免光标错位；站点开关支持双向语义——全局开启时可把单个站点设为黑名单 OFF，全局关闭时也可把常读站点设为白名单 ON。
+                </p>
+              </div>
+              <div class="arch-badges">
+                <span class="arch-badge">document_start</span>
+                <span class="arch-badge">CodeMirror · Monaco · Ace</span>
+                <span class="arch-badge">outer &gt;&gt;&gt; inner::part()</span>
+                <span class="arch-badge">Allowlist ON / Blocklist OFF</span>
+              </div>
+            </div>
+
+            <!-- Minimal Permissions Card -->
+            <div class="arch-card">
+              <div class="arch-card-top">
+                <span class="arch-eyebrow" data-i18n="arch.c2Tag">权限透明</span>
+                <h3 data-i18n="arch.c2Title">仅 4 项最小权限</h3>
+                <p data-i18n-html="arch.c2Desc">
+                  不声明 <code>host_permissions</code>，唯一只读外联请求是每 12 小时检查 GitHub 新版本。
+                </p>
+              </div>
+              <dl class="perm-list">
+                <div>
+                  <dt><code>storage</code></dt>
+                  <dd data-i18n="perm.storage">保存字体、方案与站点规则</dd>
+                </div>
+                <div>
+                  <dt><code>activeTab</code></dt>
+                  <dd data-i18n="perm.activeTab">弹窗打开时匹配当前域名</dd>
+                </div>
+                <div>
+                  <dt><code>fontSettings</code></dt>
+                  <dd data-i18n="perm.font">读取本机已安装字体列表</dd>
+                </div>
+                <div>
+                  <dt><code>alarms</code></dt>
+                  <dd data-i18n="perm.alarms">每 12 小时检查 GitHub 新版</dd>
+                </div>
+              </dl>
+              <a
+                class="arch-link"
+                href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="perm.link"
+              >
+                阅读完整隐私声明
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 4. Clean Three-Step Installation ═══ -->
+      <section class="page-section" id="install" aria-labelledby="install-heading">
+        <div class="container-wide">
+          <div class="section-head">
+            <h2 id="install-heading" data-i18n="install.heading">一分钟安装，即刻换字</h2>
+            <p data-i18n="install.sub">支持 Chrome、Edge、Brave、Arc 等 Chromium 内核浏览器，解压即用。</p>
+          </div>
+
+          <ol class="steps-grid" data-reveal-group>
+            <li class="step-card">
+              <span class="step-num">01</span>
+              <h3 data-i18n="install.s1Title">下载并解压发布包</h3>
+              <p data-i18n-html="install.s1Desc">
+                前往 GitHub Releases 获取 <code>PureRead-v1.2.0.zip</code>，解压到本地常驻文件夹。
+              </p>
+              <a
+                class="step-btn is-primary"
+                href="https://github.com/Dnzzk2/PureRead/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="install.s1Btn"
+              >
+                前往 Releases 下载
+              </a>
+            </li>
+
+            <li class="step-card">
+              <span class="step-num">02</span>
+              <h3 data-i18n="install.s2Title">开启扩展开发者模式</h3>
+              <p data-i18n="install.s2Desc">在地址栏打开扩展管理页，点亮右上角的「开发者模式」开关。</p>
+              <div class="copy-pill">
+                <code id="chrome-ext-url">chrome://extensions/</code>
+                <button type="button" class="copy-mini-btn" id="copy-ext-url" data-i18n="install.copy">复制</button>
+              </div>
+            </li>
+
+            <li class="step-card">
+              <span class="step-num">03</span>
+              <h3 data-i18n="install.s3Title">加载已解压的扩展程序</h3>
+              <p data-i18n="install.s3Desc">点击左上角「加载已解压的扩展程序」选中解压目录，固定到工具栏即可开始使用。</p>
+              <span class="step-footnote" data-i18n="install.s3Note">纯原生 JS · 零构建依赖</span>
+            </li>
+          </ol>
+
+          <p class="ff-note" data-i18n-html="install.ffNote">
+            Firefox 用户可借助 <a href="https://addons.mozilla.org/zh-CN/firefox/addon/crxinstaller/" target="_blank" rel="noopener noreferrer">CRX Installer</a> 导入；因 Firefox 未实现 <code>chrome.fontSettings</code>，直接键入本机字体名即可生效。
+          </p>
+        </div>
+      </section>
+
+      <!-- ═══ 5. Native Accessible FAQ Accordion ═══ -->
+      <section class="page-section" id="faq" aria-labelledby="faq-heading">
+        <div class="container-narrow">
+          <div class="section-head">
+            <h2 id="faq-heading" data-i18n="faq.heading">常见问题</h2>
+          </div>
+
+          <div class="accordion" id="faq-accordion">
+            <details open>
+              <summary data-i18n="faq.q1">会破坏网页布局或出现明显字体闪烁吗？</summary>
+              <div class="faq-body">
+                <p data-i18n-html="faq.a1">
+                  不会改变布局结构。PureRead 在 <code>document_start</code> 阶段即写入唯一 <code>&lt;style&gt;</code> 标签，在浏览器绘制前就指定目标字体，最大限度避免闪烁。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.q2">可以只换代码块字体，正文保留原网站样式吗？</summary>
+              <div class="faq-body">
+                <p data-i18n="faq.a2">
+                  完全可以。标准、代码等宽与数学公式三项彼此独立，留空哪一项，该类文本就保持网页原样，不写入对应规则。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.q3">某些网站里的特殊组件没换到，或者想排除某一块怎么办？</summary>
+              <div class="faq-body">
+                <p data-i18n="faq.a3">
+                  打开弹窗底部的「页面拾取」，选择对应类别后直接在网页上单击元素即可自动生成 CSS 选择器（含 Shadow DOM 的 ::part 链）并立刻生效，误操作可在 6 秒内一键撤销。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.q4">如何分别指定英文字体和中文字体？</summary>
+              <div class="faq-body">
+                <p data-i18n-html="faq.a4">
+                  PureRead 原生支持逗号分隔的字体栈：先选英文字体，再追加中文字体作为回退，浏览器会自动按字形逐个匹配。弹窗支持拖拽和 <code>Alt+←/→</code> 随时调序。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.q5">换设备后配置和方案会丢失吗？</summary>
+              <div class="faq-body">
+                <p data-i18n-html="faq.a5">
+                  字体映射、预设方案与站点规则存于 <code>chrome.storage.sync</code>，登录同一浏览器账号即自动同步；控制中心也支持导出与导入 JSON 文件备份。
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 6. Closing Rounded-32px Silky Aurora CTA Banner ═══ -->
+      <section class="closing-wrap">
+        <div class="container-wide">
+          <div class="closing-cta">
+            <canvas class="aurora-canvas" id="cta-canvas" aria-hidden="true"></canvas>
+            <div class="aurora-grain" aria-hidden="true"></div>
+            <div class="closing-cta-content">
+              <h2 data-i18n="closing.title">换上顺眼的字体，重新爱上网页阅读。</h2>
+              <p data-i18n="closing.sub">完全免费 · MIT 开源 · 零账号零追踪</p>
+              <a
+                class="btn-hero-primary"
+                href="https://github.com/Dnzzk2/PureRead/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="closing.cta"
+              >
+                免费获取 PureRead
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══ 7. Rounded-32px Card Footer with Pill Links ═══ -->
+    <footer class="footer-wrap">
+      <div class="container-wide">
+        <div class="footer-card">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <a class="footer-brand" href="#hero">
+                <img src="./assets/PureRead-icon-128.png" alt="" width="30" height="30" />
+                <span>PureRead</span>
+              </a>
+              <p class="footer-desc" data-i18n="footer.desc">
+                你的字体，你做主。轻量、纯粹的浏览器网页换字扩展。
+              </p>
+              <a
+                class="footer-repo-link"
+                href="https://github.com/Dnzzk2/PureRead"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                github.com/Dnzzk2/PureRead
+              </a>
+            </div>
+
+            <div class="footer-pill-cols">
+              <div class="footer-pill-col">
+                <a class="footer-pill" href="#hero" data-i18n="nav.top">首页</a>
+                <a class="footer-pill" href="#features" data-i18n="nav.features">特性</a>
+                <a class="footer-pill" href="#architecture" data-i18n="nav.dimensions">原理</a>
+                <a class="footer-pill" href="#install" data-i18n="nav.install">安装</a>
+              </div>
+              <div class="footer-pill-col">
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy">隐私说明</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span data-i18n="footer.copy">© 2026 PureRead · 基于 MIT 协议开源</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js?v=3" defer></script>
+  </body>
+</html>
