@@ -4,31 +4,170 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <title>PureRead — 你的字体，网页随你而变</title>
+    <title>PureRead — 免费开源网页换字体浏览器扩展｜正文、代码与数学公式独立替换</title>
     <meta
       name="description"
-      content="PureRead 是一款免费开源、零追踪的浏览器字体替换扩展。独立控制正文、代码等宽与数学公式字体，自动避开图标与播放器，支持 iframe、Shadow DOM 与可视化页面拾取。"
+      content="PureRead 是一款免费、MIT 开源、零追踪的 Chrome / Chromium 与 Firefox 网页字体替换扩展。独立替换正文、代码等宽与数学公式字体，自动排除图标字体与媒体播放器，支持 iframe、Shadow DOM 与可视化页面拾取。"
     />
-    <link rel="icon" type="image/png" href="./assets/PureRead-icon-32.png" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://pure-read.vercel.app/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://pure-read.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://pure-read.vercel.app/en" />
+    <link rel="alternate" hreflang="x-default" href="https://pure-read.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PureRead" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://pure-read.vercel.app/" />
+    <meta property="og:title" content="PureRead — 你的字体，网页随你而变" />
+    <meta
+      property="og:description"
+      content="免费开源、零追踪的网页字体替换扩展：正文、代码等宽与数学公式独立替换，内置排除图标与播放器，支持 Shadow DOM、iframe 与页面拾取。"
+    />
+    <meta property="og:image" content="https://pure-read.vercel.app/assets/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PureRead 浏览器网页换字体扩展预览图" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PureRead — 你的字体，网页随你而变" />
+    <meta
+      name="twitter:description"
+      content="免费开源、零追踪的网页字体替换扩展：正文、代码等宽与数学公式独立控制，不破图标与播放器。"
+    />
+    <meta name="twitter:image" content="https://pure-read.vercel.app/assets/og-card.png" />
+
+    <link rel="icon" type="image/png" href="/assets/PureRead-icon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/PureRead-icon-128.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=3" />
+    <link rel="stylesheet" href="/styles.css?v=4" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://pure-read.vercel.app/#software",
+            "name": "PureRead",
+            "alternateName": "PureRead 网页字体替换扩展",
+            "url": "https://pure-read.vercel.app/",
+            "description": "PureRead 是一款免费、MIT 开源、零追踪的浏览器网页字体替换扩展，支持独立替换标准正文、代码等宽与数学公式字体，自动排除图标字体与媒体播放器，并支持 iframe、开放 Shadow DOM 与可视化页面拾取。",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome, Edge, Brave, Arc, Chromium, Firefox",
+            "softwareVersion": "1.2.0",
+            "inLanguage": ["zh-CN", "en"],
+            "isAccessibleForFree": true,
+            "license": "https://github.com/Dnzzk2/PureRead/blob/main/LICENSE",
+            "downloadUrl": "https://github.com/Dnzzk2/PureRead/releases",
+            "codeRepository": "https://github.com/Dnzzk2/PureRead",
+            "image": "https://pure-read.vercel.app/assets/og-card.png",
+            "featureList": [
+              "标准正文、代码等宽与数学公式三类字体独立替换",
+              "选择器层内置排除 Font Awesome、iconfont、SVG 与视频播放器",
+              "默认递归注入开放 Shadow DOM 与内嵌 iframe",
+              "自动识别 CodeMirror、Monaco、Ace 与 xterm 且保留原始行高",
+              "可视化页面拾取器与 6 秒一键撤销",
+              "逗号分隔多语言字体栈与本机字体虚拟列表预览",
+              "双向站点白名单 ON 与黑名单 OFF 控制",
+              "零数据追踪、无 host_permissions、支持浏览器同步与 JSON 备份"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Dnzzk2",
+              "url": "https://github.com/Dnzzk2"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://pure-read.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "PureRead 会破坏网页布局或出现明显字体闪烁吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不会改变网页布局结构，也不会隐藏任何内容。PureRead 在 document_start 阶段即写入唯一 <style id=\"pure-read-injector\"> 标签，在页面首次绘制前确定目标字族，最大限度减少字体跳变。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "可以只换代码块字体，正文保留原网站样式吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "可以。标准字体、代码等宽与数学公式三项彼此完全独立，留空哪一项，该类文本就保持网页原字体，扩展不会为留空维度写入任何 CSS 规则。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "PureRead 和普通网页换字体扩展有什么区别？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PureRead v1.2.0 在选择器层面用 :not() 预先排除了 Font Awesome、iconfont、emoji 与视频播放器，避免图标变成豆腐块；同时支持开放 Shadow DOM、iframe 与文字伪元素替换，识别 CodeMirror、Monaco、Ace 与 xterm 编辑器时不压坏光标行高，且全程零追踪、不申请 host_permissions。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "某些网站里的特殊组件没换到，或者想排除某一块怎么办？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "打开弹窗底部的「页面拾取」，选择目标规则（标准、代码、公式或排除）后直接在网页上单击该元素，PureRead 会自动生成唯一 CSS 选择器（包括跨 Shadow DOM 的 outer >>> inner::part(name) 链）并立刻生效，误点可在 6 秒内一键撤销。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "如何分别指定英文字体和中文字体？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PureRead 原生支持逗号分隔的字体栈，按顺序逐字形回退（例如先选英文字体，再追加中文字体）。弹窗以有序标签显示字体栈，支持拖拽或 Alt+←/→ 快捷键调整优先级。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "支持哪些浏览器和网站（如 GitHub、技术文档或在线编辑器）？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "支持 Chrome、Edge、Brave、Arc 等所有 Chromium 内核浏览器（完整支持本机字体列表与字形预览），也支持 Firefox 通过 CRX Installer 导入（因 Firefox 未实现 chrome.fontSettings，直接键入本机字体名即可生效）。适用于绝大多数普通网页、GitHub 代码视图、KaTeX/MathJax 文档及 CodeMirror/Monaco 编辑器；浏览器内置页（如 chrome://）受浏览器安全策略限制不可注入。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "换设备后配置和方案会丢失吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不会。字体映射、预设方案与站点规则默认保存在 chrome.storage.sync，登录同一浏览器账号即可自动同步；控制中心也支持将全部配置导出或导入为 JSON 文件进行迁移备份。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <a class="skip-link" href="#main" data-i18n="nav.skip">跳至正文</a>
+    <a class="skip-link" href="#main">跳至正文</a>
 
-    <!-- Concentric Squircle Floating Dock (tailored to PureRead's squircle icon) -->
+    <!-- Planar Top Header -> 120fps GPU Frosted-Glass Squircle Dock -->
     <header class="dock-wrap">
-      <nav class="dock-nav" id="island-nav" aria-label="Primary navigation">
+      <nav class="dock-nav" id="island-nav" aria-label="主导航">
         <span class="dock-glass" aria-hidden="true"></span>
-        <a class="dock-brand" href="#hero" aria-label="PureRead">
+        <a class="dock-brand" href="#hero" aria-label="PureRead 首页">
           <img
-            src="./assets/PureRead-icon-128.png"
-            alt=""
+            src="/assets/PureRead-icon-128.png"
+            alt="PureRead 图标"
             width="30"
             height="30"
             class="dock-logo"
@@ -37,28 +176,28 @@
         </a>
 
         <div class="dock-links" id="island-links">
-          <a href="#features" data-i18n="nav.features">特性</a>
-          <a href="#architecture" data-i18n="nav.dimensions">原理</a>
-          <a href="#install" data-i18n="nav.install">安装</a>
-          <a href="#faq" data-i18n="nav.faq">疑问</a>
+          <a href="#features">特性</a>
+          <a href="#architecture">原理</a>
+          <a href="#install">安装</a>
+          <a href="#faq">疑问</a>
         </div>
 
         <div class="dock-right">
-          <button
-            type="button"
+          <a
             class="dock-lang"
-            id="lang-toggle"
-            aria-label="Switch language"
+            href="/en"
+            hreflang="en"
+            lang="en"
+            aria-label="Switch to English"
           >
             EN
-          </button>
+          </a>
           <a
             class="dock-action"
             href="https://github.com/Dnzzk2/PureRead/releases"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="下载 PureRead"
-            data-i18n-aria="nav.downloadAria"
             title="GitHub Releases"
           >
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -77,15 +216,15 @@
 
         <div class="hero-inner">
           <a class="hero-badge" href="#features">
-            <span data-i18n="hero.pill">v1.2.0 · 免费开源 · 零数据追踪</span>
+            <span>v1.2.0 · 免费开源 · 零数据追踪</span>
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 3.5v9M4.2 8.8 8 12.6l3.8-3.8" />
             </svg>
           </a>
 
-          <h1 class="hero-title" data-i18n="hero.title">你的字体，网页随你而变</h1>
-          <p class="hero-sub" data-i18n="hero.sub">
-            正文、代码等宽与数学公式独立换字，自动避开图标与播放器。
+          <h1 class="hero-title">你的字体，网页随你而变</h1>
+          <p class="hero-sub">
+            PureRead 是一款免费开源的 Chrome 与 Firefox 网页换字体扩展——独立替换正文、代码等宽与数学公式字体，自动避开图标与播放器。
           </p>
 
           <div class="hero-cta-row">
@@ -94,7 +233,6 @@
               href="https://github.com/Dnzzk2/PureRead/releases"
               target="_blank"
               rel="noopener noreferrer"
-              data-i18n="hero.ctaPrimary"
             >
               免费下载 v1.2.0
             </a>
@@ -103,16 +241,14 @@
               href="https://github.com/Dnzzk2/PureRead"
               target="_blank"
               rel="noopener noreferrer"
-              data-i18n="hero.ctaGithub"
             >
               查看 GitHub 源码
             </a>
           </div>
 
-          <!-- Frosted-Glass Elevated Showcase Frame (Clean, Spacious, Uncluttered) -->
+          <!-- Frosted-Glass Elevated Showcase Frame -->
           <div class="showcase-bezel" id="workbench">
             <div class="showcase-window" id="specimen-window">
-              <!-- Minimal Browser Header -->
               <div class="showcase-bar">
                 <div class="showcase-bar-left">
                   <div class="win-dots" aria-hidden="true">
@@ -123,47 +259,44 @@
                 </div>
 
                 <div class="showcase-bar-right">
-                  <div class="compare-seg" role="group" aria-label="Before and after toggle">
-                    <button type="button" class="compare-btn" data-toggle-master="off" data-i18n="workbench.original">
+                  <div class="compare-seg" role="group" aria-label="原站样式与 PureRead 生效对比">
+                    <button type="button" class="compare-btn" data-toggle-master="off">
                       原站样式
                     </button>
-                    <button type="button" class="compare-btn is-active" data-toggle-master="on" data-i18n="workbench.enabled">
+                    <button type="button" class="compare-btn is-active" data-toggle-master="on">
                       PureRead 生效
                     </button>
                   </div>
                 </div>
               </div>
 
-              <!-- Live Picker Banner (hidden until picker is toggled) -->
               <div class="picker-banner" id="picker-hud" hidden>
                 <div class="picker-banner-left">
                   <span class="picker-pulse" aria-hidden="true"></span>
-                  <span class="picker-banner-title" data-i18n="picker.activeTitle">页面拾取 · 排除模式</span>
-                  <code class="picker-banner-selector" id="picker-hud-selector" data-i18n="picker.hoverHint">
+                  <span class="picker-banner-title">页面拾取 · 排除模式</span>
+                  <code class="picker-banner-selector" id="picker-hud-selector">
                     点击下方任意区块将其排除换字
                   </code>
                 </div>
-                <button type="button" class="picker-banner-close" id="picker-hud-cancel" data-i18n="picker.esc">
+                <button type="button" class="picker-banner-close" id="picker-hud-cancel">
                   Esc 退出
                 </button>
               </div>
 
-              <!-- Calm, Generously Spaced Reading Canvas -->
               <article class="reading-stage is-active" id="specimen-article">
                 <div class="reading-prose" data-pick-selector="article > .prose">
-                  <div class="reading-kicker" data-i18n="specimen.kicker">阅读样张 · 点击底部控制栏实时切换</div>
-                  <h2 class="reading-h2" data-i18n="specimen.title">好字体应当安静地退到文字背后</h2>
-                  <p class="reading-p" data-i18n="specimen.body">
+                  <div class="reading-kicker">阅读样张 · 点击底部控制栏实时切换</div>
+                  <h2 class="reading-h2">好字体应当安静地退到文字背后</h2>
+                  <p class="reading-p">
                     屏幕长文阅读的疲惫，往往来自拥挤的默认无衬线、难分 0 与 O 的代码字形，以及格格不入的公式排版。PureRead 在页面绘制前写入唯一一段 CSS，让正文、代码与数学公式各自归位，同时完整保留所有图标字体与媒体控件。
                   </p>
                 </div>
 
-                <!-- Clean Two-Column Technical Proof Row -->
                 <div class="reading-artifacts">
                   <div class="artifact-code" data-pick-selector="pre.language-css > code">
                     <div class="artifact-head">
                       <span>pure-read-injector.css</span>
-                      <span class="artifact-pill pill-mono" data-i18n="dim.monoShort">代码 / 等宽</span>
+                      <span class="artifact-pill pill-mono">代码 / 等宽</span>
                     </div>
                     <pre><code><span class="tok-sel">body *:not(.fa):not(code):not(.katex)</span> {
   <span class="tok-prop">font-family</span>: <span class="tok-val" id="code-standard-val">"Newsreader", "Noto Serif SC", serif</span>;
@@ -177,9 +310,9 @@
                     <div class="artifact-math" data-pick-selector=".katex-display > math">
                       <div class="artifact-head">
                         <span>KaTeX · MathML</span>
-                        <span class="artifact-pill pill-math" data-i18n="dim.mathShort">数学公式</span>
+                        <span class="artifact-pill pill-math">数学公式</span>
                       </div>
-                      <div class="math-display" aria-label="Gaussian integral">
+                      <div class="math-display" aria-label="高斯积分公式示例">
                         <span class="math-sym">∫</span><sub class="math-lim">0</sub><sup class="math-lim">∞</sup>
                         <span class="math-var">e</span><sup>−<span class="math-var">x</span><sup>2</sup></sup>
                         <span class="math-op">d</span><span class="math-var">x</span>
@@ -197,16 +330,15 @@
                         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.2 3v10l8.6-5-8.6-5Z"/></svg>
                         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
                       </span>
-                      <span class="icon-status" data-i18n="specimen.protectedShort">图标与播放器默认保护</span>
+                      <span class="icon-status">图标与播放器默认保护</span>
                     </div>
                   </div>
                 </div>
               </article>
 
-              <!-- Floating Bottom Glass Control Bar (Minimalist, 3 Font Triggers + Picker) -->
+              <!-- Floating Bottom Control Bar -->
               <div class="floating-dock-shell">
                 <div class="floating-control-bar">
-                  <!-- Standard Slot -->
                   <div class="font-dropdown" data-dim="standard" data-placement="up">
                     <button
                       type="button"
@@ -215,8 +347,8 @@
                       aria-haspopup="listbox"
                       aria-expanded="false"
                     >
-                      <span class="slot-tag" data-i18n="slot.std">正文</span>
-                      <span class="slot-value font-trigger-label"></span>
+                      <span class="slot-tag">正文</span>
+                      <span class="slot-value font-trigger-label">Newsreader + 思源宋体</span>
                       <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4.5 9.8 8 6.2l3.5 3.6" />
                       </svg>
@@ -224,7 +356,6 @@
                     <div class="font-menu" role="listbox" hidden></div>
                   </div>
 
-                  <!-- Mono Slot -->
                   <div class="font-dropdown" data-dim="mono" data-placement="up">
                     <button
                       type="button"
@@ -233,8 +364,8 @@
                       aria-haspopup="listbox"
                       aria-expanded="false"
                     >
-                      <span class="slot-tag" data-i18n="slot.mono">代码</span>
-                      <span class="slot-value font-trigger-label"></span>
+                      <span class="slot-tag">代码</span>
+                      <span class="slot-value font-trigger-label">JetBrains Mono</span>
                       <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4.5 9.8 8 6.2l3.5 3.6" />
                       </svg>
@@ -242,7 +373,6 @@
                     <div class="font-menu" role="listbox" hidden></div>
                   </div>
 
-                  <!-- Math Slot -->
                   <div class="font-dropdown" data-dim="math" data-placement="up">
                     <button
                       type="button"
@@ -251,8 +381,8 @@
                       aria-haspopup="listbox"
                       aria-expanded="false"
                     >
-                      <span class="slot-tag" data-i18n="slot.math">公式</span>
-                      <span class="slot-value font-trigger-label"></span>
+                      <span class="slot-tag">公式</span>
+                      <span class="slot-value font-trigger-label">STIX Two Text</span>
                       <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4.5 9.8 8 6.2l3.5 3.6" />
                       </svg>
@@ -262,7 +392,6 @@
 
                   <span class="bar-divider" aria-hidden="true"></span>
 
-                  <!-- Compact Picker Action -->
                   <button
                     type="button"
                     class="picker-trigger-btn"
@@ -273,15 +402,14 @@
                       <circle cx="8" cy="8" r="5" />
                       <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" />
                     </svg>
-                    <span data-i18n="slot.pick">拾取排除</span>
+                    <span>拾取排除</span>
                   </button>
                 </div>
               </div>
 
-              <!-- 6s Undo Toast -->
               <div class="picker-toast" id="picker-toast" role="status" aria-live="polite" hidden>
                 <span id="picker-toast-msg"></span>
-                <button type="button" class="picker-toast-undo" id="picker-toast-undo" data-i18n="picker.undo">撤销</button>
+                <button type="button" class="picker-toast-undo" id="picker-toast-undo">撤销</button>
               </div>
             </div>
           </div>
@@ -292,14 +420,13 @@
       <section class="page-section" id="features" aria-labelledby="features-heading">
         <div class="container-wide">
           <div class="section-head">
-            <h2 id="features-heading" data-i18n="features.heading">克制的设计，细腻的工程</h2>
-            <p data-i18n="features.sub">
-              不重排网页、不拖慢加载，把每一种棘手的阅读场景都处理到位。
+            <h2 id="features-heading">克制的设计，细腻的工程</h2>
+            <p>
+              PureRead 不重排网页、不裁剪内容，只在 <code>document_start</code> 阶段注入唯一样式表，把每一种棘手的网页换字场景都处理到位。
             </p>
           </div>
 
           <div class="bento-grid" data-reveal-group>
-            <!-- Card 1: 3 Independent Slots Vignette -->
             <article class="bento-card">
               <div class="bento-stage">
                 <div class="vig-stack">
@@ -307,7 +434,7 @@
                     <span class="vig-glyph vg-serif">Aa</span>
                     <div class="vig-meta">
                       <strong>Newsreader + 思源宋体</strong>
-                      <span data-i18n="v1.std">标准正文</span>
+                      <span>标准正文</span>
                     </div>
                     <span class="vig-dot is-blue"></span>
                   </div>
@@ -315,7 +442,7 @@
                     <span class="vig-glyph vg-mono">0O</span>
                     <div class="vig-meta">
                       <strong>JetBrains Mono</strong>
-                      <span data-i18n="v1.mono">代码 / 等宽 · 行高 1.4</span>
+                      <span>代码 / 等宽 · 行高 1.4</span>
                     </div>
                     <span class="vig-dot is-violet"></span>
                   </div>
@@ -323,25 +450,24 @@
                     <span class="vig-glyph vg-math">∫π</span>
                     <div class="vig-meta">
                       <strong>STIX Two Text</strong>
-                      <span data-i18n="v1.math">MathML / KaTeX</span>
+                      <span>MathML / KaTeX</span>
                     </div>
                     <span class="vig-dot is-amber"></span>
                   </div>
                 </div>
               </div>
               <div class="bento-copy">
-                <h3 data-i18n="f1.title">三类文字，独立控制</h3>
-                <p data-i18n="f1.desc">正文、代码等宽与数学公式彼此分离，留空哪一项即保留原站字体。</p>
+                <h3>三类文字，独立控制</h3>
+                <p>标准正文、代码等宽与数学公式三项完全分离，留空任意一项即保留网站原有字体。</p>
               </div>
             </article>
 
-            <!-- Card 2: Icon Protection Proof Vignette -->
             <article class="bento-card">
               <div class="bento-stage">
                 <div class="vig-compare">
                   <div class="vig-bad">
                     <span class="vig-tofu" aria-hidden="true">□ □ □ □</span>
-                    <span class="vig-label-muted" data-i18n="v2.before">常规全局换字</span>
+                    <span class="vig-label-muted">常规全局换字</span>
                   </div>
                   <div class="vig-good">
                     <span class="vig-good-icons" aria-hidden="true">
@@ -355,12 +481,11 @@
                 </div>
               </div>
               <div class="bento-copy">
-                <h3 data-i18n="f2.title">图标与播放器零破坏</h3>
-                <p data-i18n="f2.desc">选择器层面预先排除图标字体、SVG 与视频控件，从根源告别豆腐块。</p>
+                <h3>图标与播放器零破坏</h3>
+                <p>选择器层面用 <code>:not()</code> 预先排除 Font Awesome、iconfont、SVG 与视频控件，从根源告别豆腐块。</p>
               </div>
             </article>
 
-            <!-- Card 3: Shadow DOM & iframe Vignette -->
             <article class="bento-card">
               <div class="bento-stage">
                 <div class="vig-nest">
@@ -377,12 +502,11 @@
                 </div>
               </div>
               <div class="bento-copy">
-                <h3 data-i18n="f3.title">穿透 Shadow DOM 与 iframe</h3>
-                <p data-i18n="f3.desc">递归注入开放 Shadow Root 与嵌套子框架，并自动识别延迟挂载组件与文字伪元素。</p>
+                <h3>穿透 Shadow DOM 与 iframe</h3>
+                <p>默认递归注入开放 Shadow Root 与嵌套子框架，并通过 MutationObserver 捕获动态组件与文字伪元素。</p>
               </div>
             </article>
 
-            <!-- Card 4: Element Picker Vignette -->
             <article class="bento-card">
               <div class="bento-stage">
                 <div class="vig-picker">
@@ -398,18 +522,17 @@
                     <div class="vig-line w-80"></div>
                   </div>
                   <div class="vig-toast-mini">
-                    <span data-i18n="v4.saved">规则已写入</span>
-                    <strong data-i18n="picker.undo">撤销</strong>
+                    <span>规则已写入</span>
+                    <strong>撤销</strong>
                   </div>
                 </div>
               </div>
               <div class="bento-copy">
-                <h3 data-i18n="f4.title">点选即生效的页面拾取</h3>
-                <p data-i18n="f4.desc">无需读源码，直接在页面上点选任意元素补充匹配或精准排除，支持 6 秒一键撤销。</p>
+                <h3>点选即生效的页面拾取</h3>
+                <p>无需读源码，直接在页面上点选任意元素补充匹配或精准排除，支持 6 秒内一键撤销。</p>
               </div>
             </article>
 
-            <!-- Card 5: Font Stack Chips Vignette -->
             <article class="bento-card">
               <div class="bento-stage">
                 <div class="vig-chips-stage">
@@ -426,18 +549,17 @@
                 </div>
               </div>
               <div class="bento-copy">
-                <h3 data-i18n="f5.title">字体栈排序与真容预览</h3>
-                <p data-i18n="f5.desc">虚拟列表丝滑预览数百款本机字体，拖拽或快捷键调整中英回退优先级。</p>
+                <h3>字体栈排序与真容预览</h3>
+                <p>虚拟列表流畅预览数百款本机字体，拖拽或快捷键调整中英文逐字形回退顺序。</p>
               </div>
             </article>
 
-            <!-- Card 6: Privacy & Sync Vignette -->
             <article class="bento-card">
               <div class="bento-stage">
                 <div class="vig-privacy">
                   <div class="vig-zero-card">
                     <span class="vig-zero">0</span>
-                    <span class="vig-zero-label" data-i18n="v6.zero">追踪埋点与账号</span>
+                    <span class="vig-zero-label">追踪埋点与账号</span>
                   </div>
                   <div class="vig-privacy-pills">
                     <span>storage.sync</span>
@@ -447,8 +569,8 @@
                 </div>
               </div>
               <div class="bento-copy">
-                <h3 data-i18n="f6.title">零追踪、开源与多端同步</h3>
-                <p data-i18n="f6.desc">不收集任何浏览数据，界面零远程字体；配置随浏览器账号同步并可导出 JSON。</p>
+                <h3>零追踪、开源与多端同步</h3>
+                <p>不收集任何浏览数据，界面零远程字体；配置随浏览器账号自动同步并支持 JSON 导出备份。</p>
               </div>
             </article>
           </div>
@@ -459,20 +581,19 @@
       <section class="page-section" id="architecture" aria-labelledby="arch-heading">
         <div class="container-wide">
           <div class="section-head">
-            <h2 id="arch-heading" data-i18n="arch.heading">为现代复杂网页而写</h2>
-            <p data-i18n-html="arch.sub">
-              不只是换一个 <code>font-family</code>，更是对编辑器、站点开关与最小权限的长期打磨。
+            <h2 id="arch-heading">为现代复杂网页而写</h2>
+            <p>
+              不只是换一个 <code>font-family</code>，更是对在线代码编辑器、双向站点开关与最小权限的长期打磨。
             </p>
           </div>
 
           <div class="arch-grid" data-reveal-group>
-            <!-- Wide Craft Card -->
             <div class="arch-card arch-card-wide">
               <div class="arch-card-top">
-                <span class="arch-eyebrow" data-i18n="arch.c1Tag">工程细节</span>
-                <h3 data-i18n="arch.c1Title">编辑器不断行，站点规则双向自由</h3>
-                <p data-i18n="arch.c1Desc">
-                  自动识别 CodeMirror、Monaco、Ace 与 xterm，只替换等宽字族而不强制覆盖行高，避免光标错位；站点开关支持双向语义——全局开启时可把单个站点设为黑名单 OFF，全局关闭时也可把常读站点设为白名单 ON。
+                <span class="arch-eyebrow">工程细节</span>
+                <h3>编辑器不断行，站点规则双向自由</h3>
+                <p>
+                  PureRead 自动识别 CodeMirror、Monaco、Ace 与 xterm 终端，只替换等宽字族而不强制覆盖行高，避免光标错位；站点开关支持双向语义——总开关开启时可把个别站点设为黑名单 OFF，总开关关闭时也可把常读站点设为白名单 ON，并按顶层域名同步控制内嵌 iframe。
                 </p>
               </div>
               <div class="arch-badges">
@@ -483,31 +604,30 @@
               </div>
             </div>
 
-            <!-- Minimal Permissions Card -->
             <div class="arch-card">
               <div class="arch-card-top">
-                <span class="arch-eyebrow" data-i18n="arch.c2Tag">权限透明</span>
-                <h3 data-i18n="arch.c2Title">仅 4 项最小权限</h3>
-                <p data-i18n-html="arch.c2Desc">
-                  不声明 <code>host_permissions</code>，唯一只读外联请求是每 12 小时检查 GitHub 新版本。
+                <span class="arch-eyebrow">权限透明</span>
+                <h3>仅 4 项最小权限</h3>
+                <p>
+                  Manifest V3 中不声明 <code>host_permissions</code>，唯一只读外联请求是每 12 小时检查一次 GitHub Releases 新版本。
                 </p>
               </div>
               <dl class="perm-list">
                 <div>
                   <dt><code>storage</code></dt>
-                  <dd data-i18n="perm.storage">保存字体、方案与站点规则</dd>
+                  <dd>保存字体、方案与站点规则</dd>
                 </div>
                 <div>
                   <dt><code>activeTab</code></dt>
-                  <dd data-i18n="perm.activeTab">弹窗打开时匹配当前域名</dd>
+                  <dd>弹窗打开时匹配当前域名</dd>
                 </div>
                 <div>
                   <dt><code>fontSettings</code></dt>
-                  <dd data-i18n="perm.font">读取本机已安装字体列表</dd>
+                  <dd>读取本机已安装字体列表</dd>
                 </div>
                 <div>
                   <dt><code>alarms</code></dt>
-                  <dd data-i18n="perm.alarms">每 12 小时检查 GitHub 新版</dd>
+                  <dd>每 12 小时检查 GitHub 新版</dd>
                 </div>
               </dl>
               <a
@@ -515,7 +635,6 @@
                 href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="perm.link"
               >
                 阅读完整隐私声明
               </a>
@@ -528,15 +647,15 @@
       <section class="page-section" id="install" aria-labelledby="install-heading">
         <div class="container-wide">
           <div class="section-head">
-            <h2 id="install-heading" data-i18n="install.heading">一分钟安装，即刻换字</h2>
-            <p data-i18n="install.sub">支持 Chrome、Edge、Brave、Arc 等 Chromium 内核浏览器，解压即用。</p>
+            <h2 id="install-heading">一分钟安装，即刻换字</h2>
+            <p>支持 Chrome、Edge、Brave、Arc 等 Chromium 内核浏览器，解压即用。</p>
           </div>
 
           <ol class="steps-grid" data-reveal-group>
             <li class="step-card">
               <span class="step-num">01</span>
-              <h3 data-i18n="install.s1Title">下载并解压发布包</h3>
-              <p data-i18n-html="install.s1Desc">
+              <h3>下载并解压发布包</h3>
+              <p>
                 前往 GitHub Releases 获取 <code>PureRead-v1.2.0.zip</code>，解压到本地常驻文件夹。
               </p>
               <a
@@ -544,7 +663,6 @@
                 href="https://github.com/Dnzzk2/PureRead/releases"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="install.s1Btn"
               >
                 前往 Releases 下载
               </a>
@@ -552,77 +670,95 @@
 
             <li class="step-card">
               <span class="step-num">02</span>
-              <h3 data-i18n="install.s2Title">开启扩展开发者模式</h3>
-              <p data-i18n="install.s2Desc">在地址栏打开扩展管理页，点亮右上角的「开发者模式」开关。</p>
+              <h3>开启扩展开发者模式</h3>
+              <p>在地址栏打开扩展管理页，点亮右上角的「开发者模式」开关。</p>
               <div class="copy-pill">
                 <code id="chrome-ext-url">chrome://extensions/</code>
-                <button type="button" class="copy-mini-btn" id="copy-ext-url" data-i18n="install.copy">复制</button>
+                <button type="button" class="copy-mini-btn" id="copy-ext-url">复制</button>
               </div>
             </li>
 
             <li class="step-card">
               <span class="step-num">03</span>
-              <h3 data-i18n="install.s3Title">加载已解压的扩展程序</h3>
-              <p data-i18n="install.s3Desc">点击左上角「加载已解压的扩展程序」选中解压目录，固定到工具栏即可开始使用。</p>
-              <span class="step-footnote" data-i18n="install.s3Note">纯原生 JS · 零构建依赖</span>
+              <h3>加载已解压的扩展程序</h3>
+              <p>点击左上角「加载已解压的扩展程序」选中解压目录，固定到工具栏即可开始使用。</p>
+              <span class="step-footnote">纯原生 JS · 零构建依赖</span>
             </li>
           </ol>
 
-          <p class="ff-note" data-i18n-html="install.ffNote">
+          <p class="ff-note">
             Firefox 用户可借助 <a href="https://addons.mozilla.org/zh-CN/firefox/addon/crxinstaller/" target="_blank" rel="noopener noreferrer">CRX Installer</a> 导入；因 Firefox 未实现 <code>chrome.fontSettings</code>，直接键入本机字体名即可生效。
           </p>
         </div>
       </section>
 
-      <!-- ═══ 5. Native Accessible FAQ Accordion ═══ -->
+      <!-- ═══ 5. Native Accessible FAQ Accordion (GEO Answer-First) ═══ -->
       <section class="page-section" id="faq" aria-labelledby="faq-heading">
         <div class="container-narrow">
           <div class="section-head">
-            <h2 id="faq-heading" data-i18n="faq.heading">常见问题</h2>
+            <h2 id="faq-heading">常见问题</h2>
           </div>
 
           <div class="accordion" id="faq-accordion">
             <details open>
-              <summary data-i18n="faq.q1">会破坏网页布局或出现明显字体闪烁吗？</summary>
+              <summary>PureRead 会破坏网页布局或出现明显字体闪烁吗？</summary>
               <div class="faq-body">
-                <p data-i18n-html="faq.a1">
-                  不会改变布局结构。PureRead 在 <code>document_start</code> 阶段即写入唯一 <code>&lt;style&gt;</code> 标签，在浏览器绘制前就指定目标字体，最大限度避免闪烁。
+                <p>
+                  不会改变网页布局结构，也不会隐藏任何内容。PureRead 在 <code>document_start</code> 阶段即写入唯一 <code>&lt;style id="pure-read-injector"&gt;</code> 标签，在页面首次绘制前确定目标字族，最大限度减少字体跳变。
                 </p>
               </div>
             </details>
 
             <details>
-              <summary data-i18n="faq.q2">可以只换代码块字体，正文保留原网站样式吗？</summary>
+              <summary>可以只换代码块字体，正文保留原网站样式吗？</summary>
               <div class="faq-body">
-                <p data-i18n="faq.a2">
-                  完全可以。标准、代码等宽与数学公式三项彼此独立，留空哪一项，该类文本就保持网页原样，不写入对应规则。
+                <p>
+                  可以。标准字体、代码等宽与数学公式三项彼此完全独立，留空哪一项，该类文本就保持网页原字体，扩展不会为留空维度写入任何 CSS 规则。
                 </p>
               </div>
             </details>
 
             <details>
-              <summary data-i18n="faq.q3">某些网站里的特殊组件没换到，或者想排除某一块怎么办？</summary>
+              <summary>PureRead 和普通网页换字体扩展有什么区别？</summary>
               <div class="faq-body">
-                <p data-i18n="faq.a3">
-                  打开弹窗底部的「页面拾取」，选择对应类别后直接在网页上单击元素即可自动生成 CSS 选择器（含 Shadow DOM 的 ::part 链）并立刻生效，误操作可在 6 秒内一键撤销。
+                <p>
+                  PureRead v1.2.0 在选择器层面用 <code>:not()</code> 预先排除了 Font Awesome、iconfont、emoji 与视频播放器，避免图标变成豆腐块；同时支持开放 Shadow DOM、iframe 与文字伪元素替换，识别 CodeMirror、Monaco、Ace 与 xterm 编辑器时不压坏光标行高，且全程零追踪、不申请 <code>host_permissions</code>。
                 </p>
               </div>
             </details>
 
             <details>
-              <summary data-i18n="faq.q4">如何分别指定英文字体和中文字体？</summary>
+              <summary>某些网站里的特殊组件没换到，或者想排除某一块怎么办？</summary>
               <div class="faq-body">
-                <p data-i18n-html="faq.a4">
-                  PureRead 原生支持逗号分隔的字体栈：先选英文字体，再追加中文字体作为回退，浏览器会自动按字形逐个匹配。弹窗支持拖拽和 <code>Alt+←/→</code> 随时调序。
+                <p>
+                  打开弹窗底部的「页面拾取」，选择目标规则（标准、代码、公式或排除）后直接在网页上单击该元素，PureRead 会自动生成唯一 CSS 选择器（包括跨 Shadow DOM 的 <code>outer &gt;&gt;&gt; inner::part(name)</code> 链）并立刻生效，误点可在 6 秒内一键撤销。
                 </p>
               </div>
             </details>
 
             <details>
-              <summary data-i18n="faq.q5">换设备后配置和方案会丢失吗？</summary>
+              <summary>如何分别指定英文字体和中文字体？</summary>
               <div class="faq-body">
-                <p data-i18n-html="faq.a5">
-                  字体映射、预设方案与站点规则存于 <code>chrome.storage.sync</code>，登录同一浏览器账号即自动同步；控制中心也支持导出与导入 JSON 文件备份。
+                <p>
+                  PureRead 原生支持逗号分隔的字体栈，按顺序逐字形回退（例如先选英文字体，再追加中文字体）。弹窗以有序标签显示字体栈，支持拖拽或 <code>Alt+←/→</code> 快捷键调整优先级。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>支持哪些浏览器和网站（如 GitHub、技术文档或在线编辑器）？</summary>
+              <div class="faq-body">
+                <p>
+                  支持 Chrome、Edge、Brave、Arc 等所有 Chromium 内核浏览器（完整支持本机字体列表与字形预览），也支持 Firefox 通过 CRX Installer 导入（因 Firefox 未实现 <code>chrome.fontSettings</code>，直接键入本机字体名即可生效）。适用于绝大多数普通网页、GitHub 代码视图、KaTeX/MathJax 文档及 CodeMirror/Monaco 编辑器；浏览器内置页（如 <code>chrome://</code>）受浏览器安全策略限制不可注入。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>换设备后配置和方案会丢失吗？</summary>
+              <div class="faq-body">
+                <p>
+                  不会。字体映射、预设方案与站点规则默认保存在 <code>chrome.storage.sync</code>，登录同一浏览器账号即可自动同步；控制中心也支持将全部配置导出或导入为 JSON 文件进行迁移备份。
                 </p>
               </div>
             </details>
@@ -637,14 +773,13 @@
             <canvas class="aurora-canvas" id="cta-canvas" aria-hidden="true"></canvas>
             <div class="aurora-grain" aria-hidden="true"></div>
             <div class="closing-cta-content">
-              <h2 data-i18n="closing.title">换上顺眼的字体，重新爱上网页阅读。</h2>
-              <p data-i18n="closing.sub">完全免费 · MIT 开源 · 零账号零追踪</p>
+              <h2>换上顺眼的字体，重新爱上网页阅读。</h2>
+              <p>完全免费 · MIT 开源 · 零账号零追踪</p>
               <a
                 class="btn-hero-primary"
                 href="https://github.com/Dnzzk2/PureRead/releases"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="closing.cta"
               >
                 免费获取 PureRead
               </a>
@@ -661,11 +796,11 @@
           <div class="footer-top">
             <div class="footer-brand-col">
               <a class="footer-brand" href="#hero">
-                <img src="./assets/PureRead-icon-128.png" alt="" width="30" height="30" />
+                <img src="/assets/PureRead-icon-128.png" alt="PureRead 图标" width="30" height="30" />
                 <span>PureRead</span>
               </a>
-              <p class="footer-desc" data-i18n="footer.desc">
-                你的字体，你做主。轻量、纯粹的浏览器网页换字扩展。
+              <p class="footer-desc">
+                你的字体，你做主。轻量、开源、零追踪的浏览器网页字体替换扩展。
               </p>
               <a
                 class="footer-repo-link"
@@ -679,27 +814,27 @@
 
             <div class="footer-pill-cols">
               <div class="footer-pill-col">
-                <a class="footer-pill" href="#hero" data-i18n="nav.top">首页</a>
-                <a class="footer-pill" href="#features" data-i18n="nav.features">特性</a>
-                <a class="footer-pill" href="#architecture" data-i18n="nav.dimensions">原理</a>
-                <a class="footer-pill" href="#install" data-i18n="nav.install">安装</a>
+                <a class="footer-pill" href="#hero">首页</a>
+                <a class="footer-pill" href="#features">特性</a>
+                <a class="footer-pill" href="#architecture">原理</a>
+                <a class="footer-pill" href="/en" hreflang="en" lang="en">English</a>
               </div>
               <div class="footer-pill-col">
                 <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/releases" target="_blank" rel="noopener noreferrer">Releases</a>
                 <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy">隐私说明</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隐私说明</a>
               </div>
             </div>
           </div>
 
           <div class="footer-bottom">
-            <span data-i18n="footer.copy">© 2026 PureRead · 基于 MIT 协议开源</span>
+            <span>© 2026 PureRead · 基于 MIT 协议开源</span>
           </div>
         </div>
       </div>
     </footer>
 
-    <script src="./app.js?v=3" defer></script>
+    <script src="/app.js?v=4" defer></script>
   </body>
 </html>

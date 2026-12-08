@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>PureRead — Free Open-Source Web Font Switcher Extension for Chrome &amp; Firefox</title>
+    <meta
+      name="description"
+      content="PureRead is a free, MIT open-source, zero-telemetry Chrome and Firefox browser extension that replaces standard prose, monospace code, and math fonts independently without breaking icon fonts or media players."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://pure-read.vercel.app/en" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://pure-read.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://pure-read.vercel.app/en" />
+    <link rel="alternate" hreflang="x-default" href="https://pure-read.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PureRead" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:url" content="https://pure-read.vercel.app/en" />
+    <meta property="og:title" content="PureRead — Your fonts, on every web page" />
+    <meta
+      property="og:description"
+      content="Free, open-source, zero-telemetry browser extension to swap body text, monospace code, and math fonts independently — without breaking icon fonts or media players."
+    />
+    <meta property="og:image" content="https://pure-read.vercel.app/assets/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PureRead web font changer browser extension preview" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PureRead — Your fonts, on every web page" />
+    <meta
+      name="twitter:description"
+      content="Swap standard prose, monospace code, and math fonts independently in Chrome & Firefox — zero broken icons, Shadow DOM & iframe support, zero tracking."
+    />
+    <meta name="twitter:image" content="https://pure-read.vercel.app/assets/og-card.png" />
+
+    <link rel="icon" type="image/png" href="/assets/PureRead-icon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/PureRead-icon-128.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=4" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://pure-read.vercel.app/en#software",
+            "name": "PureRead",
+            "alternateName": "PureRead Web Font Switcher",
+            "url": "https://pure-read.vercel.app/en",
+            "description": "PureRead is a free, MIT open-source, zero-telemetry browser extension for Chrome, Chromium browsers, and Firefox that replaces standard prose, monospace code, and math fonts on web pages independently without breaking icon fonts or media players.",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome, Edge, Brave, Arc, Chromium, Firefox",
+            "softwareVersion": "1.2.0",
+            "inLanguage": ["en", "zh-CN"],
+            "isAccessibleForFree": true,
+            "license": "https://github.com/Dnzzk2/PureRead/blob/main/LICENSE",
+            "downloadUrl": "https://github.com/Dnzzk2/PureRead/releases",
+            "codeRepository": "https://github.com/Dnzzk2/PureRead",
+            "image": "https://pure-read.vercel.app/assets/og-card.png",
+            "featureList": [
+              "Independent font replacement for standard body text, monospace code, and math",
+              "Built-in :not() selector exclusions for Font Awesome, iconfont, SVGs, and video players",
+              "Recursive injection into open Shadow DOM roots and embedded iframes",
+              "Automatic CodeMirror, Monaco, Ace, and xterm detection without breaking cursor line height",
+              "Point-and-click Element Picker with 6-second Undo toast",
+              "Ordered comma-separated font stacks with virtualized local font previews",
+              "Bidirectional per-site allowlist (ON) and blocklist (OFF) rules",
+              "Zero telemetry, no host_permissions, browser profile sync and JSON backup"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Dnzzk2",
+              "url": "https://github.com/Dnzzk2"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://pure-read.vercel.app/en#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does PureRead break page layouts or cause visible font flicker?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. PureRead does not reflow layouts or hide page elements. Its content script injects a single <style id=\"pure-read-injector\"> tag at document_start before first paint, swapping only font-family to minimize flicker."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I replace only code block fonts and leave body text unchanged?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Standard prose, Code / Monospace, and Math are completely independent slots. Leaving any slot empty means PureRead skips that category and leaves the site's original font untouched."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is PureRead different from other web font changer extensions?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PureRead v1.2.0 excludes Font Awesome, iconfont, emoji, and video players upfront with :not() selectors so icons never turn into tofu boxes. It also pierces open Shadow DOM and iframes, classifies text pseudo-elements, leaves CodeMirror/Monaco/Ace/xterm line heights intact, and collects zero telemetry with no host_permissions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What if a specific widget is missed or should keep its original font?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Open Element Picker at the bottom of the popup, pick a rule category (Standard, Code, Math, or Exclude), and click the element on the page. PureRead generates a unique CSS selector (including nested outer >>> inner::part(name) chains for Shadow DOM) immediately and provides a 6-second Undo toast."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I pair different Latin and CJK fallback fonts?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PureRead natively supports ordered comma-separated font stacks for per-glyph fallback — pick a Latin typeface first and append a CJK font next. The popup renders stacks as draggable chips that can also be reordered via Alt+←/→."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which browsers and websites does PureRead support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PureRead runs on Chrome, Edge, Brave, Arc, and other Chromium browsers with full local font listing and previews via chrome.fontSettings, and can be imported into Firefox via CRX Installer (type local font names directly since Firefox omits chrome.fontSettings). It works across normal sites, GitHub code views, KaTeX/MathJax docs, and CodeMirror/Monaco editors; browser-internal pages such as chrome:// cannot be styled due to browser security rules."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will my settings and presets sync across machines?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Font stacks, saved presets, and per-site rules are stored in chrome.storage.sync so they follow your browser profile automatically. The Control Center also lets you export and import complete JSON backups."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Planar Top Header -> 120fps GPU Frosted-Glass Squircle Dock -->
+    <header class="dock-wrap">
+      <nav class="dock-nav" id="island-nav" aria-label="Primary navigation">
+        <span class="dock-glass" aria-hidden="true"></span>
+        <a class="dock-brand" href="#hero" aria-label="PureRead Home">
+          <img
+            src="/assets/PureRead-icon-128.png"
+            alt="PureRead icon"
+            width="30"
+            height="30"
+            class="dock-logo"
+          />
+          <span class="dock-name">PureRead</span>
+        </a>
+
+        <div class="dock-links" id="island-links">
+          <a href="#features">Features</a>
+          <a href="#architecture">Craft</a>
+          <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
+        </div>
+
+        <div class="dock-right">
+          <a
+            class="dock-lang"
+            href="/"
+            hreflang="zh-Hans"
+            lang="zh-CN"
+            aria-label="切换到简体中文"
+          >
+            中文
+          </a>
+          <a
+            class="dock-action"
+            href="https://github.com/Dnzzk2/PureRead/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download PureRead"
+            title="GitHub Releases"
+          >
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 8h9M8.5 3.8 12.7 8l-4.2 4.2" />
+            </svg>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- ═══ 1. Silky Cobalt Aurora Hero + Calm Full-Width Interactive Showcase ═══ -->
+      <section class="hero-aurora" id="hero">
+        <canvas class="aurora-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="aurora-grain" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <a class="hero-badge" href="#features">
+            <span>v1.2.0 · Free &amp; Open Source · Zero Tracking</span>
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3.5v9M4.2 8.8 8 12.6l3.8-3.8" />
+            </svg>
+          </a>
+
+          <h1 class="hero-title">Your fonts, on every web page</h1>
+          <p class="hero-sub">
+            PureRead is a free, open-source Chrome &amp; Firefox extension that swaps body prose, monospace code, and math fonts independently — without breaking icons or media players.
+          </p>
+
+          <div class="hero-cta-row">
+            <a
+              class="btn-hero-primary"
+              href="https://github.com/Dnzzk2/PureRead/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download v1.2.0 Free
+            </a>
+            <a
+              class="btn-hero-link"
+              href="https://github.com/Dnzzk2/PureRead"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on GitHub
+            </a>
+          </div>
+
+          <!-- Frosted-Glass Elevated Showcase Frame -->
+          <div class="showcase-bezel" id="workbench">
+            <div class="showcase-window" id="specimen-window">
+              <div class="showcase-bar">
+                <div class="showcase-bar-left">
+                  <div class="win-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="win-url">notes.pure-read.dev/typography</span>
+                  <span class="win-rules" id="active-rules-bar" aria-live="polite"></span>
+                </div>
+
+                <div class="showcase-bar-right">
+                  <div class="compare-seg" role="group" aria-label="Before and after toggle">
+                    <button type="button" class="compare-btn" data-toggle-master="off">
+                      Original
+                    </button>
+                    <button type="button" class="compare-btn is-active" data-toggle-master="on">
+                      PureRead Active
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="picker-banner" id="picker-hud" hidden>
+                <div class="picker-banner-left">
+                  <span class="picker-pulse" aria-hidden="true"></span>
+                  <span class="picker-banner-title">Element Picker · Exclude Mode</span>
+                  <code class="picker-banner-selector" id="picker-hud-selector">
+                    Click any block below to exclude it from replacement
+                  </code>
+                </div>
+                <button type="button" class="picker-banner-close" id="picker-hud-cancel">
+                  Esc to exit
+                </button>
+              </div>
+
+              <article class="reading-stage is-active" id="specimen-article">
+                <div class="reading-prose" data-pick-selector="article > .prose">
+                  <div class="reading-kicker">Live Reading Specimen · Try switching fonts below</div>
+                  <h2 class="reading-h2">Good typography steps quietly out of the way</h2>
+                  <p class="reading-p">
+                    Reading fatigue rarely comes from the prose itself — it comes from cramped sans-serifs, ambiguous code glyphs, and mismatched math formulas. PureRead writes a single stylesheet before first paint so prose, code, and math each follow your own font stack while keeping every icon and player intact.
+                  </p>
+                </div>
+
+                <div class="reading-artifacts">
+                  <div class="artifact-code" data-pick-selector="pre.language-css > code">
+                    <div class="artifact-head">
+                      <span>pure-read-injector.css</span>
+                      <span class="artifact-pill pill-mono">Code / Mono</span>
+                    </div>
+                    <pre><code><span class="tok-sel">body *:not(.fa):not(code):not(.katex)</span> {
+  <span class="tok-prop">font-family</span>: <span class="tok-val" id="code-standard-val">"Newsreader", "Noto Serif SC", serif</span>;
+}
+<span class="tok-sel">pre, code, .cm-editor, .monaco-editor</span> {
+  <span class="tok-prop">font-family</span>: <span class="tok-val" id="code-mono-val">"JetBrains Mono", monospace</span>;
+}</code></pre>
+                  </div>
+
+                  <div class="artifact-side">
+                    <div class="artifact-math" data-pick-selector=".katex-display > math">
+                      <div class="artifact-head">
+                        <span>KaTeX · MathML</span>
+                        <span class="artifact-pill pill-math">Math</span>
+                      </div>
+                      <div class="math-display" aria-label="Gaussian integral">
+                        <span class="math-sym">∫</span><sub class="math-lim">0</sub><sup class="math-lim">∞</sup>
+                        <span class="math-var">e</span><sup>−<span class="math-var">x</span><sup>2</sup></sup>
+                        <span class="math-op">d</span><span class="math-var">x</span>
+                        <span class="math-op">=</span>
+                        <span class="math-frac">
+                          <span class="math-num">√<span class="math-var">π</span></span>
+                          <span class="math-den">2</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="artifact-icons" data-pick-selector=".media-controls">
+                      <span class="icon-group" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.2 9.8 5.9l4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4-2.9-2.8 4-.6L8 2.2Z"/></svg>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.2 3v10l8.6-5-8.6-5Z"/></svg>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+                      </span>
+                      <span class="icon-status">Icons &amp; players protected</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Floating Bottom Control Bar -->
+              <div class="floating-dock-shell">
+                <div class="floating-control-bar">
+                  <div class="font-dropdown" data-dim="standard" data-placement="up">
+                    <button
+                      type="button"
+                      class="slot-trigger"
+                      id="trigger-standard"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                    >
+                      <span class="slot-tag">Text</span>
+                      <span class="slot-value font-trigger-label">Newsreader + Noto Serif</span>
+                      <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.8 8 6.2l3.5 3.6" />
+                      </svg>
+                    </button>
+                    <div class="font-menu" role="listbox" hidden></div>
+                  </div>
+
+                  <div class="font-dropdown" data-dim="mono" data-placement="up">
+                    <button
+                      type="button"
+                      class="slot-trigger"
+                      id="trigger-mono"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                    >
+                      <span class="slot-tag">Code</span>
+                      <span class="slot-value font-trigger-label">JetBrains Mono</span>
+                      <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.8 8 6.2l3.5 3.6" />
+                      </svg>
+                    </button>
+                    <div class="font-menu" role="listbox" hidden></div>
+                  </div>
+
+                  <div class="font-dropdown" data-dim="math" data-placement="up">
+                    <button
+                      type="button"
+                      class="slot-trigger"
+                      id="trigger-math"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                    >
+                      <span class="slot-tag">Math</span>
+                      <span class="slot-value font-trigger-label">STIX Two Text</span>
+                      <svg class="slot-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.8 8 6.2l3.5 3.6" />
+                      </svg>
+                    </button>
+                    <div class="font-menu" role="listbox" hidden></div>
+                  </div>
+
+                  <span class="bar-divider" aria-hidden="true"></span>
+
+                  <button
+                    type="button"
+                    class="picker-trigger-btn"
+                    id="btn-pick-exclude"
+                    data-pick-target="exclude"
+                  >
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="5" />
+                      <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" />
+                    </svg>
+                    <span>Pick Exclude</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="picker-toast" id="picker-toast" role="status" aria-live="polite" hidden>
+                <span id="picker-toast-msg"></span>
+                <button type="button" class="picker-toast-undo" id="picker-toast-undo">Undo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 2. Six Bento Feature Cards with Retina Micro-UI Vignettes ═══ -->
+      <section class="page-section" id="features" aria-labelledby="features-heading">
+        <div class="container-wide">
+          <div class="section-head">
+            <h2 id="features-heading">Restrained design, careful engineering</h2>
+            <p>
+              PureRead injects a single stylesheet at <code>document_start</code> with zero layout reflow — handling the hard edges of modern web pages out of the box.
+            </p>
+          </div>
+
+          <div class="bento-grid" data-reveal-group>
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-stack">
+                  <div class="vig-row">
+                    <span class="vig-glyph vg-serif">Aa</span>
+                    <div class="vig-meta">
+                      <strong>Newsreader + Noto Serif</strong>
+                      <span>Standard prose</span>
+                    </div>
+                    <span class="vig-dot is-blue"></span>
+                  </div>
+                  <div class="vig-row is-elevated">
+                    <span class="vig-glyph vg-mono">0O</span>
+                    <div class="vig-meta">
+                      <strong>JetBrains Mono</strong>
+                      <span>Code / Mono · 1.4 line-height</span>
+                    </div>
+                    <span class="vig-dot is-violet"></span>
+                  </div>
+                  <div class="vig-row">
+                    <span class="vig-glyph vg-math">∫π</span>
+                    <div class="vig-meta">
+                      <strong>STIX Two Text</strong>
+                      <span>MathML / KaTeX</span>
+                    </div>
+                    <span class="vig-dot is-amber"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Three independent slots</h3>
+                <p>Configure body prose, monospace code, and math separately. Leave any slot empty to keep the site's original typeface.</p>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-compare">
+                  <div class="vig-bad">
+                    <span class="vig-tofu" aria-hidden="true">□ □ □ □</span>
+                    <span class="vig-label-muted">Naive font replacers</span>
+                  </div>
+                  <div class="vig-good">
+                    <span class="vig-good-icons" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.2 9.8 5.9l4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4-2.9-2.8 4-.6L8 2.2Z"/></svg>
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.2 3v10l8.6-5-8.6-5Z"/></svg>
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+                      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10V6h3l4-3v10l-4-3H3Z"/></svg>
+                    </span>
+                    <span class="vig-badge-blue">:not(.fa)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Zero broken icons or players</h3>
+                <p>Font Awesome, iconfont, SVGs, and video players are ruled out upfront with <code>:not()</code> selectors — never tofu boxes.</p>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-nest">
+                  <div class="vig-frame-outer">
+                    <span class="vig-node-tag">document</span>
+                    <div class="vig-frame-mid">
+                      <span class="vig-node-tag">&lt;iframe&gt;</span>
+                      <div class="vig-frame-inner">
+                        <span class="vig-node-tag is-active">#shadow-root</span>
+                        <span class="vig-check" aria-hidden="true">✓</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Shadow DOM &amp; iframe piercing</h3>
+                <p>Recursively injects into open shadow roots and subframes, tracking late-mounted widgets via MutationObserver and text pseudo-elements.</p>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-picker">
+                  <div class="vig-picker-card">
+                    <div class="vig-line w-60"></div>
+                    <div class="vig-target-box">
+                      <span class="vig-target-text">article &gt; p.lead</span>
+                      <span class="vig-handle tl"></span>
+                      <span class="vig-handle tr"></span>
+                      <span class="vig-handle bl"></span>
+                      <span class="vig-handle br"></span>
+                    </div>
+                    <div class="vig-line w-80"></div>
+                  </div>
+                  <div class="vig-toast-mini">
+                    <span>Rule saved</span>
+                    <strong>Undo</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Point-and-click Element Picker</h3>
+                <p>Click any element directly on the page to match or exclude it immediately — with a 6-second Undo toast.</p>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-chips-stage">
+                  <div class="vig-chips-row">
+                    <span class="vig-chip is-lifted">Newsreader</span>
+                    <span class="vig-arrow" aria-hidden="true">→</span>
+                    <span class="vig-chip">Noto Serif</span>
+                    <span class="vig-arrow" aria-hidden="true">→</span>
+                    <span class="vig-chip is-muted">serif</span>
+                  </div>
+                  <div class="vig-kbd-hint">
+                    <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Ordered font stacks &amp; previews</h3>
+                <p>Preview hundreds of locally installed fonts in their own typeface and reorder multi-script fallback stacks effortlessly.</p>
+              </div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-stage">
+                <div class="vig-privacy">
+                  <div class="vig-zero-card">
+                    <span class="vig-zero">0</span>
+                    <span class="vig-zero-label">Tracking &amp; accounts</span>
+                  </div>
+                  <div class="vig-privacy-pills">
+                    <span>storage.sync</span>
+                    <span>JSON Backup</span>
+                    <span>MIT</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Zero telemetry &amp; profile sync</h3>
+                <p>No browsing telemetry or remote UI fonts. Sync presets via your browser profile or export JSON backups anytime.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 3. Asymmetric Editorial Craft & Transparent Permissions ═══ -->
+      <section class="page-section" id="architecture" aria-labelledby="arch-heading">
+        <div class="container-wide">
+          <div class="section-head">
+            <h2 id="arch-heading">Built for the messy edges of modern web apps</h2>
+            <p>
+              More than a single <code>font-family</code> — carefully tuned for code editors, per-site rules, and minimal permissions.
+            </p>
+          </div>
+
+          <div class="arch-grid" data-reveal-group>
+            <div class="arch-card arch-card-wide">
+              <div class="arch-card-top">
+                <span class="arch-eyebrow">Engineering craft</span>
+                <h3>Editor-safe metrics, bidirectional per-site rules</h3>
+                <p>
+                  PureRead automatically detects CodeMirror, Monaco, Ace, and xterm and swaps only their font-family so editor cursors stay aligned. Per-site switches work both ways: blocklist individual sites (OFF) while global is on, or allowlist favorites (ON) while global is off — with embedded iframes following the top-level hostname.
+                </p>
+              </div>
+              <div class="arch-badges">
+                <span class="arch-badge">document_start</span>
+                <span class="arch-badge">CodeMirror · Monaco · Ace</span>
+                <span class="arch-badge">outer &gt;&gt;&gt; inner::part()</span>
+                <span class="arch-badge">Allowlist ON / Blocklist OFF</span>
+              </div>
+            </div>
+
+            <div class="arch-card">
+              <div class="arch-card-top">
+                <span class="arch-eyebrow">Permission transparency</span>
+                <h3>Only 4 minimal permissions</h3>
+                <p>
+                  No <code>host_permissions</code> declared in Manifest V3. The sole read-only request checks GitHub Releases every 12 hours.
+                </p>
+              </div>
+              <dl class="perm-list">
+                <div>
+                  <dt><code>storage</code></dt>
+                  <dd>Save font stacks, presets, and site rules</dd>
+                </div>
+                <div>
+                  <dt><code>activeTab</code></dt>
+                  <dd>Match active tab hostname on popup open</dd>
+                </div>
+                <div>
+                  <dt><code>fontSettings</code></dt>
+                  <dd>List locally installed fonts for preview</dd>
+                </div>
+                <div>
+                  <dt><code>alarms</code></dt>
+                  <dd>Check GitHub Releases every 12 hours</dd>
+                </div>
+              </dl>
+              <a
+                class="arch-link"
+                href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read full Privacy Policy
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 4. Clean Three-Step Installation ═══ -->
+      <section class="page-section" id="install" aria-labelledby="install-heading">
+        <div class="container-wide">
+          <div class="section-head">
+            <h2 id="install-heading">Install in under a minute</h2>
+            <p>Works on Chrome, Edge, Brave, Arc, and every Chromium-based browser.</p>
+          </div>
+
+          <ol class="steps-grid" data-reveal-group>
+            <li class="step-card">
+              <span class="step-num">01</span>
+              <h3>Download and unzip the release</h3>
+              <p>
+                Grab <code>PureRead-v1.2.0.zip</code> from GitHub Releases and extract it to a permanent local folder.
+              </p>
+              <a
+                class="step-btn is-primary"
+                href="https://github.com/Dnzzk2/PureRead/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download on Releases
+              </a>
+            </li>
+
+            <li class="step-card">
+              <span class="step-num">02</span>
+              <h3>Enable Developer mode</h3>
+              <p>Open your browser extensions page and switch on Developer mode in the top-right corner.</p>
+              <div class="copy-pill">
+                <code id="chrome-ext-url">chrome://extensions/</code>
+                <button type="button" class="copy-mini-btn" id="copy-ext-url">Copy</button>
+              </div>
+            </li>
+
+            <li class="step-card">
+              <span class="step-num">03</span>
+              <h3>Load unpacked</h3>
+              <p>Click Load unpacked, select the extracted folder, and pin PureRead to your toolbar.</p>
+              <span class="step-footnote">Plain JS · zero build step</span>
+            </li>
+          </ol>
+
+          <p class="ff-note">
+            Firefox users can import via <a href="https://addons.mozilla.org/en-US/firefox/addon/crxinstaller/" target="_blank" rel="noopener noreferrer">CRX Installer</a>. Because Firefox omits <code>chrome.fontSettings</code>, type any local font name directly into the field.
+          </p>
+        </div>
+      </section>
+
+      <!-- ═══ 5. Native Accessible FAQ Accordion (GEO Answer-First) ═══ -->
+      <section class="page-section" id="faq" aria-labelledby="faq-heading">
+        <div class="container-narrow">
+          <div class="section-head">
+            <h2 id="faq-heading">Frequently asked questions</h2>
+          </div>
+
+          <div class="accordion" id="faq-accordion">
+            <details open>
+              <summary>Does PureRead break page layouts or cause visible font flicker?</summary>
+              <div class="faq-body">
+                <p>
+                  No. PureRead does not reflow layouts or hide page elements. Its content script injects a single <code>&lt;style id="pure-read-injector"&gt;</code> tag at <code>document_start</code> before first paint, swapping only font-family to minimize flicker.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>Can I replace only code block fonts and leave body text unchanged?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. Standard prose, Code / Monospace, and Math are completely independent slots. Leaving any slot empty means PureRead skips that category and leaves the site's original font untouched.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>How is PureRead different from other web font changer extensions?</summary>
+              <div class="faq-body">
+                <p>
+                  PureRead v1.2.0 excludes Font Awesome, iconfont, emoji, and video players upfront with <code>:not()</code> selectors so icons never turn into tofu boxes. It also pierces open Shadow DOM and iframes, classifies text pseudo-elements, leaves CodeMirror/Monaco/Ace/xterm line heights intact, and collects zero telemetry with no <code>host_permissions</code>.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>What if a specific widget is missed or should keep its original font?</summary>
+              <div class="faq-body">
+                <p>
+                  Open Element Picker at the bottom of the popup, pick a rule category (Standard, Code, Math, or Exclude), and click the element on the page. PureRead generates a unique CSS selector (including nested <code>outer &gt;&gt;&gt; inner::part(name)</code> chains for Shadow DOM) immediately and provides a 6-second Undo toast.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>How do I pair different Latin and CJK fallback fonts?</summary>
+              <div class="faq-body">
+                <p>
+                  PureRead natively supports ordered comma-separated font stacks for per-glyph fallback — pick a Latin typeface first and append a CJK font next. The popup renders stacks as draggable chips that can also be reordered via <code>Alt+←/→</code>.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>Which browsers and websites does PureRead support?</summary>
+              <div class="faq-body">
+                <p>
+                  PureRead runs on Chrome, Edge, Brave, Arc, and other Chromium browsers with full local font listing and previews via <code>chrome.fontSettings</code>, and can be imported into Firefox via CRX Installer (type local font names directly since Firefox omits <code>chrome.fontSettings</code>). It works across normal sites, GitHub code views, KaTeX/MathJax docs, and CodeMirror/Monaco editors; browser-internal pages such as <code>chrome://</code> cannot be styled due to browser security rules.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>Will my settings and presets sync across machines?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. Font stacks, saved presets, and per-site rules are stored in <code>chrome.storage.sync</code> so they follow your browser profile automatically. The Control Center also lets you export and import complete JSON backups.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 6. Closing Rounded-32px Silky Aurora CTA Banner ═══ -->
+      <section class="closing-wrap">
+        <div class="container-wide">
+          <div class="closing-cta">
+            <canvas class="aurora-canvas" id="cta-canvas" aria-hidden="true"></canvas>
+            <div class="aurora-grain" aria-hidden="true"></div>
+            <div class="closing-cta-content">
+              <h2>Read the web in the typefaces you love.</h2>
+              <p>Free forever · MIT Open Source · Zero tracking</p>
+              <a
+                class="btn-hero-primary"
+                href="https://github.com/Dnzzk2/PureRead/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download PureRead Free
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══ 7. Rounded-32px Card Footer with Pill Links ═══ -->
+    <footer class="footer-wrap">
+      <div class="container-wide">
+        <div class="footer-card">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <a class="footer-brand" href="#hero">
+                <img src="/assets/PureRead-icon-128.png" alt="PureRead icon" width="30" height="30" />
+                <span>PureRead</span>
+              </a>
+              <p class="footer-desc">
+                Your font, your rules. A free, open-source, zero-telemetry web font switcher.
+              </p>
+              <a
+                class="footer-repo-link"
+                href="https://github.com/Dnzzk2/PureRead"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                github.com/Dnzzk2/PureRead
+              </a>
+            </div>
+
+            <div class="footer-pill-cols">
+              <div class="footer-pill-col">
+                <a class="footer-pill" href="#hero">Home</a>
+                <a class="footer-pill" href="#features">Features</a>
+                <a class="footer-pill" href="#architecture">Craft</a>
+                <a class="footer-pill" href="/" hreflang="zh-Hans" lang="zh-CN">简体中文</a>
+              </div>
+              <div class="footer-pill-col">
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a class="footer-pill" href="https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span>© 2026 PureRead · Open-sourced under the MIT License</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/app.js?v=4" defer></script>
+  </body>
+</html>

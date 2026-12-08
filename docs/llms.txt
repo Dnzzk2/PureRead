@@ -1,0 +1,44 @@
+# PureRead
+
+> PureRead is a free, MIT open-source, zero-telemetry Chrome / Chromium and Firefox browser extension (v1.2.0) that replaces standard prose, monospace code, and math fonts on web pages independently without breaking icon fonts or media players.
+
+## Official Links
+
+- Homepage (Simplified Chinese): https://pure-read.vercel.app/
+- Homepage (English): https://pure-read.vercel.app/en
+- GitHub Repository: https://github.com/Dnzzk2/PureRead
+- Releases / Downloads: https://github.com/Dnzzk2/PureRead/releases
+- Privacy Policy: https://github.com/Dnzzk2/PureRead/blob/main/PRIVACY.md
+- License: MIT (https://github.com/Dnzzk2/PureRead/blob/main/LICENSE)
+
+## What PureRead Does
+
+PureRead injects a single `<style id="pure-read-injector">` tag at `document_start` without reflowing page geometry or hiding content. Users can configure three independent font dimensions (any blank dimension leaves the page's original font untouched):
+
+1. **Standard (Prose & UI)**: Replaces body text, headings, and form inputs with ordered comma-separated font stacks for per-glyph Latin/CJK fallback.
+2. **Code / Monospace**: Targets `<pre>`, `<code>`, `<kbd>`, `<samp>`, GitHub `.blob-code` views, and highlight blocks (line height pinned to `1.4`), and automatically detects CodeMirror, Monaco, Ace, and xterm editors while keeping their native line height intact so cursors never drift.
+3. **Math**: Targets native MathML (`math`), KaTeX (`.katex`), and MathJax (`.mjx-chtml`) nodes.
+
+## Built-in Protections & Deep Web Compatibility
+
+- **Upfront Icon & Media Exclusion**: Excludes Font Awesome (`.fa`, `.fas`, `.far`, `.fab`), `.glyphicon`, iconfont, `[data-icon]`, `[role="img"]`, emoji, `<video>`, `<canvas>`, `<svg>`, `<audio>`, and `[class*="player"]` at the selector level via `:not()`, preventing tofu boxes and broken player controls.
+- **Shadow DOM & `::part`**: Recursively injects font rules into open shadow roots, monitors dynamically mounted components via `MutationObserver`, and supports `outer >>> inner::part(name)` selector chains via the Element Picker.
+- **Embedded iframes**: Applies rules inside subframes resolved against the top-level hostname.
+- **Text Pseudo-Elements**: Scans `::before` and `::after` rules so alphanumeric labels follow the chosen font while punctuation, icon code points, emoji, and background images stay untouched.
+- **Element Picker**: Point-and-click on any element on a page to append an extra match or exact exclusion rule immediately, with a 6-second Undo toast.
+- **Bidirectional Per-Site Control**: Supports both Global and Site-specific font mappings plus bidirectional per-site overrides (allowlist `ON` when master switch is off; blocklist `OFF` when master switch is on).
+- **Local Font Previews & Presets**: Lists installed fonts via `chrome.fontSettings` in a virtualized dropdown where every font renders in its own typeface; supports drag-and-drop and `Alt+←/→` font stack ordering, saved presets, `chrome.storage.sync`, and JSON export/import.
+
+## Browser Support & Installation
+
+- **Chrome / Edge / Brave / Arc (Chromium)**: Download `PureRead-v1.2.0.zip` from GitHub Releases, unzip, enable Developer mode at `chrome://extensions/`, and click **Load unpacked**.
+- **Firefox**: Import via CRX Installer. Because Firefox does not implement `chrome.fontSettings`, type local font names directly into the input fields.
+
+## Permissions & Privacy
+
+PureRead declares **no `host_permissions`**, collects **zero analytics or browsing data**, requires **no account**, and loads **no remote UI fonts**. Its Manifest V3 permissions are limited to:
+
+- `storage`: Save font stacks, presets, and per-site rules.
+- `activeTab`: Match the current tab hostname when the popup opens.
+- `fontSettings`: List locally installed fonts for the preview dropdown.
+- `alarms`: Check GitHub Releases every 12 hours for a read-only update notice.
